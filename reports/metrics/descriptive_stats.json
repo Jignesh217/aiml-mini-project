@@ -1,0 +1,548 @@
+{
+  "n_rows": 4424,
+  "five_number_summary": {
+    "Application order": {
+      "mean": 1.728,
+      "std": 1.314,
+      "min": 0.0,
+      "25%": 1.0,
+      "50%": 1.0,
+      "75%": 2.0,
+      "max": 9.0
+    },
+    "Previous qualification (grade)": {
+      "mean": 132.613,
+      "std": 13.188,
+      "min": 95.0,
+      "25%": 125.0,
+      "50%": 133.1,
+      "75%": 140.0,
+      "max": 190.0
+    },
+    "Admission grade": {
+      "mean": 126.978,
+      "std": 14.482,
+      "min": 95.0,
+      "25%": 117.9,
+      "50%": 126.1,
+      "75%": 134.8,
+      "max": 190.0
+    },
+    "Age at enrollment": {
+      "mean": 23.265,
+      "std": 7.588,
+      "min": 17.0,
+      "25%": 19.0,
+      "50%": 20.0,
+      "75%": 25.0,
+      "max": 70.0
+    },
+    "Curricular units 1st sem (credited)": {
+      "mean": 0.71,
+      "std": 2.361,
+      "min": 0.0,
+      "25%": 0.0,
+      "50%": 0.0,
+      "75%": 0.0,
+      "max": 20.0
+    },
+    "Curricular units 1st sem (enrolled)": {
+      "mean": 6.271,
+      "std": 2.48,
+      "min": 0.0,
+      "25%": 5.0,
+      "50%": 6.0,
+      "75%": 7.0,
+      "max": 26.0
+    },
+    "Curricular units 1st sem (evaluations)": {
+      "mean": 8.299,
+      "std": 4.179,
+      "min": 0.0,
+      "25%": 6.0,
+      "50%": 8.0,
+      "75%": 10.0,
+      "max": 45.0
+    },
+    "Curricular units 1st sem (approved)": {
+      "mean": 4.707,
+      "std": 3.094,
+      "min": 0.0,
+      "25%": 3.0,
+      "50%": 5.0,
+      "75%": 6.0,
+      "max": 26.0
+    },
+    "Curricular units 1st sem (grade)": {
+      "mean": 10.641,
+      "std": 4.844,
+      "min": 0.0,
+      "25%": 11.0,
+      "50%": 12.286,
+      "75%": 13.4,
+      "max": 18.875
+    },
+    "Curricular units 1st sem (without evaluations)": {
+      "mean": 0.138,
+      "std": 0.691,
+      "min": 0.0,
+      "25%": 0.0,
+      "50%": 0.0,
+      "75%": 0.0,
+      "max": 12.0
+    },
+    "Curricular units 2nd sem (credited)": {
+      "mean": 0.542,
+      "std": 1.919,
+      "min": 0.0,
+      "25%": 0.0,
+      "50%": 0.0,
+      "75%": 0.0,
+      "max": 19.0
+    },
+    "Curricular units 2nd sem (enrolled)": {
+      "mean": 6.232,
+      "std": 2.196,
+      "min": 0.0,
+      "25%": 5.0,
+      "50%": 6.0,
+      "75%": 7.0,
+      "max": 23.0
+    },
+    "Curricular units 2nd sem (evaluations)": {
+      "mean": 8.063,
+      "std": 3.948,
+      "min": 0.0,
+      "25%": 6.0,
+      "50%": 8.0,
+      "75%": 10.0,
+      "max": 33.0
+    },
+    "Curricular units 2nd sem (approved)": {
+      "mean": 4.436,
+      "std": 3.015,
+      "min": 0.0,
+      "25%": 2.0,
+      "50%": 5.0,
+      "75%": 6.0,
+      "max": 20.0
+    },
+    "Curricular units 2nd sem (grade)": {
+      "mean": 10.23,
+      "std": 5.211,
+      "min": 0.0,
+      "25%": 10.75,
+      "50%": 12.2,
+      "75%": 13.333,
+      "max": 18.571
+    },
+    "Curricular units 2nd sem (without evaluations)": {
+      "mean": 0.15,
+      "std": 0.754,
+      "min": 0.0,
+      "25%": 0.0,
+      "50%": 0.0,
+      "75%": 0.0,
+      "max": 12.0
+    },
+    "Unemployment rate": {
+      "mean": 11.566,
+      "std": 2.664,
+      "min": 7.6,
+      "25%": 9.4,
+      "50%": 11.1,
+      "75%": 13.9,
+      "max": 16.2
+    },
+    "Inflation rate": {
+      "mean": 1.228,
+      "std": 1.383,
+      "min": -0.8,
+      "25%": 0.3,
+      "50%": 1.4,
+      "75%": 2.6,
+      "max": 3.7
+    },
+    "GDP": {
+      "mean": 0.002,
+      "std": 2.27,
+      "min": -4.06,
+      "25%": -1.7,
+      "50%": 0.32,
+      "75%": 1.79,
+      "max": 3.51
+    }
+  },
+  "skewness": {
+    "Application order": 1.881,
+    "Previous qualification (grade)": 0.313,
+    "Admission grade": 0.531,
+    "Age at enrollment": 2.055,
+    "Curricular units 1st sem (credited)": 4.169,
+    "Curricular units 1st sem (enrolled)": 1.619,
+    "Curricular units 1st sem (evaluations)": 0.977,
+    "Curricular units 1st sem (approved)": 0.766,
+    "Curricular units 1st sem (grade)": -1.568,
+    "Curricular units 1st sem (without evaluations)": 8.207,
+    "Curricular units 2nd sem (credited)": 4.635,
+    "Curricular units 2nd sem (enrolled)": 0.788,
+    "Curricular units 2nd sem (evaluations)": 0.336,
+    "Curricular units 2nd sem (approved)": 0.306,
+    "Curricular units 2nd sem (grade)": -1.314,
+    "Curricular units 2nd sem (without evaluations)": 7.268,
+    "Unemployment rate": 0.212,
+    "Inflation rate": 0.252,
+    "GDP": -0.394
+  },
+  "kurtosis": {
+    "Application order": 2.651,
+    "Previous qualification (grade)": 0.968,
+    "Admission grade": 0.663,
+    "Age at enrollment": 4.127,
+    "Curricular units 1st sem (credited)": 19.206,
+    "Curricular units 1st sem (enrolled)": 8.938,
+    "Curricular units 1st sem (evaluations)": 5.463,
+    "Curricular units 1st sem (approved)": 3.097,
+    "Curricular units 1st sem (grade)": 0.908,
+    "Curricular units 1st sem (without evaluations)": 89.863,
+    "Curricular units 2nd sem (credited)": 24.427,
+    "Curricular units 2nd sem (enrolled)": 7.135,
+    "Curricular units 2nd sem (evaluations)": 2.068,
+    "Curricular units 2nd sem (approved)": 0.845,
+    "Curricular units 2nd sem (grade)": 0.067,
+    "Curricular units 2nd sem (without evaluations)": 66.812,
+    "Unemployment rate": -0.996,
+    "Inflation rate": -1.039,
+    "GDP": -1.002
+  },
+  "iqr_outliers": {
+    "Application order": 541,
+    "Previous qualification (grade)": 179,
+    "Admission grade": 86,
+    "Age at enrollment": 441,
+    "Curricular units 1st sem (credited)": 577,
+    "Curricular units 1st sem (enrolled)": 424,
+    "Curricular units 1st sem (evaluations)": 158,
+    "Curricular units 1st sem (approved)": 180,
+    "Curricular units 1st sem (grade)": 726,
+    "Curricular units 1st sem (without evaluations)": 294,
+    "Curricular units 2nd sem (credited)": 530,
+    "Curricular units 2nd sem (enrolled)": 369,
+    "Curricular units 2nd sem (evaluations)": 109,
+    "Curricular units 2nd sem (approved)": 44,
+    "Curricular units 2nd sem (grade)": 877,
+    "Curricular units 2nd sem (without evaluations)": 282,
+    "Unemployment rate": 0,
+    "Inflation rate": 0,
+    "GDP": 0
+  },
+  "correlation_with_target": {
+    "Application order": 0.09,
+    "Previous qualification (grade)": 0.104,
+    "Admission grade": 0.121,
+    "Age at enrollment": -0.243,
+    "Curricular units 1st sem (credited)": 0.048,
+    "Curricular units 1st sem (enrolled)": 0.156,
+    "Curricular units 1st sem (evaluations)": 0.044,
+    "Curricular units 1st sem (approved)": 0.529,
+    "Curricular units 1st sem (grade)": 0.485,
+    "Curricular units 1st sem (without evaluations)": -0.069,
+    "Curricular units 2nd sem (credited)": 0.054,
+    "Curricular units 2nd sem (enrolled)": 0.176,
+    "Curricular units 2nd sem (evaluations)": 0.093,
+    "Curricular units 2nd sem (approved)": 0.624,
+    "Curricular units 2nd sem (grade)": 0.567,
+    "Curricular units 2nd sem (without evaluations)": -0.094,
+    "Unemployment rate": 0.009,
+    "Inflation rate": -0.027,
+    "GDP": 0.044
+  },
+  "class_means": {
+    "Dropout": {
+      "Application order": 1.59,
+      "Previous qualification (grade)": 131.11,
+      "Admission grade": 124.96,
+      "Age at enrollment": 26.07,
+      "Curricular units 1st sem (credited)": 0.61,
+      "Curricular units 1st sem (enrolled)": 5.82,
+      "Curricular units 1st sem (evaluations)": 7.75,
+      "Curricular units 1st sem (approved)": 2.55,
+      "Curricular units 1st sem (grade)": 7.26,
+      "Curricular units 1st sem (without evaluations)": 0.19,
+      "Curricular units 2nd sem (credited)": 0.45,
+      "Curricular units 2nd sem (enrolled)": 5.78,
+      "Curricular units 2nd sem (evaluations)": 7.17,
+      "Curricular units 2nd sem (approved)": 1.94,
+      "Curricular units 2nd sem (grade)": 5.9,
+      "Curricular units 2nd sem (without evaluations)": 0.24,
+      "Unemployment rate": 11.62,
+      "Inflation rate": 1.28,
+      "GDP": -0.15
+    },
+    "Enrolled": {
+      "Application order": 1.63,
+      "Previous qualification (grade)": 131.21,
+      "Admission grade": 125.53,
+      "Age at enrollment": 22.37,
+      "Curricular units 1st sem (credited)": 0.51,
+      "Curricular units 1st sem (enrolled)": 5.96,
+      "Curricular units 1st sem (evaluations)": 9.34,
+      "Curricular units 1st sem (approved)": 4.32,
+      "Curricular units 1st sem (grade)": 11.13,
+      "Curricular units 1st sem (without evaluations)": 0.18,
+      "Curricular units 2nd sem (credited)": 0.36,
+      "Curricular units 2nd sem (enrolled)": 5.94,
+      "Curricular units 2nd sem (evaluations)": 9.44,
+      "Curricular units 2nd sem (approved)": 4.06,
+      "Curricular units 2nd sem (grade)": 11.12,
+      "Curricular units 2nd sem (without evaluations)": 0.19,
+      "Unemployment rate": 11.27,
+      "Inflation rate": 1.21,
+      "GDP": 0.05
+    },
+    "Graduate": {
+      "Application order": 1.85,
+      "Previous qualification (grade)": 134.08,
+      "Admission grade": 128.79,
+      "Age at enrollment": 21.78,
+      "Curricular units 1st sem (credited)": 0.85,
+      "Curricular units 1st sem (enrolled)": 6.67,
+      "Curricular units 1st sem (evaluations)": 8.28,
+      "Curricular units 1st sem (approved)": 6.23,
+      "Curricular units 1st sem (grade)": 12.64,
+      "Curricular units 1st sem (without evaluations)": 0.09,
+      "Curricular units 2nd sem (credited)": 0.67,
+      "Curricular units 2nd sem (enrolled)": 6.63,
+      "Curricular units 2nd sem (evaluations)": 8.14,
+      "Curricular units 2nd sem (approved)": 6.18,
+      "Curricular units 2nd sem (grade)": 12.7,
+      "Curricular units 2nd sem (without evaluations)": 0.08,
+      "Unemployment rate": 11.64,
+      "Inflation rate": 1.2,
+      "GDP": 0.08
+    }
+  },
+  "anova_numeric_vs_target": [
+    {
+      "feature": "Curricular units 2nd sem (approved)",
+      "F": 1410.73,
+      "p_value": 0.0
+    },
+    {
+      "feature": "Curricular units 2nd sem (grade)",
+      "F": 1134.11,
+      "p_value": 0.0
+    },
+    {
+      "feature": "Curricular units 1st sem (approved)",
+      "F": 859.87,
+      "p_value": 3.64947197e-316
+    },
+    {
+      "feature": "Curricular units 1st sem (grade)",
+      "F": 713.52,
+      "p_value": 2.803051698793161e-269
+    },
+    {
+      "feature": "Age at enrollment",
+      "F": 154.71,
+      "p_value": 1.1388486331295202e-65
+    },
+    {
+      "feature": "Curricular units 2nd sem (evaluations)",
+      "F": 87.8,
+      "p_value": 4.0391368803741716e-38
+    },
+    {
+      "feature": "Curricular units 2nd sem (enrolled)",
+      "F": 75.59,
+      "p_value": 5.244429976529104e-33
+    },
+    {
+      "feature": "Curricular units 1st sem (enrolled)",
+      "F": 59.47,
+      "p_value": 3.272852432852832e-26
+    },
+    {
+      "feature": "Curricular units 1st sem (evaluations)",
+      "F": 37.53,
+      "p_value": 6.897115261228785e-17
+    },
+    {
+      "feature": "Admission grade",
+      "F": 35.65,
+      "p_value": 4.3804661133782295e-16
+    },
+    {
+      "feature": "Previous qualification (grade)",
+      "F": 27.73,
+      "p_value": 1.0777825583157436e-12
+    },
+    {
+      "feature": "Curricular units 2nd sem (without evaluations)",
+      "F": 20.19,
+      "p_value": 1.876374897333386e-09
+    },
+    {
+      "feature": "Application order",
+      "F": 19.73,
+      "p_value": 2.9552927211028433e-09
+    },
+    {
+      "feature": "Curricular units 1st sem (without evaluations)",
+      "F": 11.44,
+      "p_value": 1.1108148949377591e-05
+    },
+    {
+      "feature": "Curricular units 2nd sem (credited)",
+      "F": 9.97,
+      "p_value": 4.762727668549219e-05
+    },
+    {
+      "feature": "Curricular units 1st sem (credited)",
+      "F": 7.98,
+      "p_value": 0.0003474157902376131
+    },
+    {
+      "feature": "Unemployment rate",
+      "F": 5.92,
+      "p_value": 0.002699757038008645
+    },
+    {
+      "feature": "GDP",
+      "F": 4.8,
+      "p_value": 0.008280870491684099
+    },
+    {
+      "feature": "Inflation rate",
+      "F": 1.74,
+      "p_value": 0.17529171243933284
+    }
+  ],
+  "chi2_categorical_vs_target": [
+    {
+      "feature": "Tuition fees up to date",
+      "chi2": 823.55,
+      "dof": 2,
+      "p_value": 1.4716282631420466e-179,
+      "cramers_v": 0.431
+    },
+    {
+      "feature": "Course",
+      "chi2": 558.28,
+      "dof": 32,
+      "p_value": 2.3165709040666167e-97,
+      "cramers_v": 0.251
+    },
+    {
+      "feature": "Application mode",
+      "chi2": 466.51,
+      "dof": 34,
+      "p_value": 1.9646567814647118e-77,
+      "cramers_v": 0.23
+    },
+    {
+      "feature": "Scholarship holder",
+      "chi2": 409.94,
+      "dof": 2,
+      "p_value": 9.593930375514133e-90,
+      "cramers_v": 0.304
+    },
+    {
+      "feature": "Mother's occupation",
+      "chi2": 291.92,
+      "dof": 62,
+      "p_value": 1.63085860350197e-31,
+      "cramers_v": 0.182
+    },
+    {
+      "feature": "Father's occupation",
+      "chi2": 264.5,
+      "dof": 90,
+      "p_value": 4.51543856251902e-19,
+      "cramers_v": 0.173
+    },
+    {
+      "feature": "Debtor",
+      "chi2": 259.33,
+      "dof": 2,
+      "p_value": 4.858552123231672e-57,
+      "cramers_v": 0.242
+    },
+    {
+      "feature": "Gender",
+      "chi2": 233.27,
+      "dof": 2,
+      "p_value": 2.2224795668092454e-51,
+      "cramers_v": 0.23
+    },
+    {
+      "feature": "Father's qualification",
+      "chi2": 225.0,
+      "dof": 66,
+      "p_value": 3.175006994347662e-19,
+      "cramers_v": 0.159
+    },
+    {
+      "feature": "Previous qualification",
+      "chi2": 219.68,
+      "dof": 32,
+      "p_value": 7.160305160682533e-30,
+      "cramers_v": 0.158
+    },
+    {
+      "feature": "Mother's qualification",
+      "chi2": 217.95,
+      "dof": 56,
+      "p_value": 5.823844464375137e-21,
+      "cramers_v": 0.157
+    },
+    {
+      "feature": "Marital status",
+      "chi2": 63.44,
+      "dof": 10,
+      "p_value": 8.054279703889306e-10,
+      "cramers_v": 0.085
+    },
+    {
+      "feature": "Displaced",
+      "chi2": 57.75,
+      "dof": 2,
+      "p_value": 2.8763109461402946e-13,
+      "cramers_v": 0.114
+    },
+    {
+      "feature": "Nacionality",
+      "chi2": 45.86,
+      "dof": 40,
+      "p_value": 0.24222552059446276,
+      "cramers_v": 0.072
+    },
+    {
+      "feature": "Daytime/evening attendance",
+      "chi2": 28.74,
+      "dof": 2,
+      "p_value": 5.743834299642735e-07,
+      "cramers_v": 0.081
+    },
+    {
+      "feature": "International",
+      "chi2": 1.28,
+      "dof": 2,
+      "p_value": 0.5273143969362435,
+      "cramers_v": 0.017
+    },
+    {
+      "feature": "Educational special needs",
+      "chi2": 0.64,
+      "dof": 2,
+      "p_value": 0.7254049737386095,
+      "cramers_v": 0.012
+    }
+  ],
+  "target_counts": {
+    "Graduate": 2209,
+    "Dropout": 1421,
+    "Enrolled": 794
+  }
+}

@@ -1,0 +1,261 @@
+{
+  "primary_model": "random_forest",
+  "test_set": {
+    "n": 885,
+    "share": 0.2,
+    "class_counts": {
+      "Dropout": 284,
+      "Enrolled": 159,
+      "Graduate": 442
+    }
+  },
+  "primary_accuracy": 0.7616,
+  "primary_macro_f1": 0.7095,
+  "confusion": {
+    "matrix": [
+      [
+        204,
+        46,
+        34
+      ],
+      [
+        29,
+        85,
+        45
+      ],
+      [
+        11,
+        46,
+        385
+      ]
+    ],
+    "per_class": {
+      "Dropout": {
+        "support": 284,
+        "precision": 0.8361,
+        "recall": 0.7183,
+        "f1": 0.7727
+      },
+      "Enrolled": {
+        "support": 159,
+        "precision": 0.4802,
+        "recall": 0.5346,
+        "f1": 0.506
+      },
+      "Graduate": {
+        "support": 442,
+        "precision": 0.8297,
+        "recall": 0.871,
+        "f1": 0.8499
+      }
+    },
+    "report": {
+      "Dropout": {
+        "precision": 0.8360655737704918,
+        "recall": 0.7183098591549296,
+        "f1-score": 0.7727272727272727,
+        "support": 284.0
+      },
+      "Enrolled": {
+        "precision": 0.480225988700565,
+        "recall": 0.5345911949685535,
+        "f1-score": 0.5059523809523809,
+        "support": 159.0
+      },
+      "Graduate": {
+        "precision": 0.8297413793103449,
+        "recall": 0.8710407239819005,
+        "f1-score": 0.8498896247240618,
+        "support": 442.0
+      },
+      "accuracy": 0.7615819209039548,
+      "macro avg": {
+        "precision": 0.7153443139271339,
+        "recall": 0.7079805927017945,
+        "f1-score": 0.7095230928012385,
+        "support": 885.0
+      },
+      "weighted avg": {
+        "precision": 0.7689765478072113,
+        "recall": 0.7615819209039548,
+        "f1-score": 0.7633358058237394,
+        "support": 885.0
+      }
+    }
+  },
+  "feature_importance": [
+    {
+      "feature": "Curricular units 2nd sem (approved)",
+      "importance": 0.2422,
+      "std": 0.0101
+    },
+    {
+      "feature": "Curricular units 1st sem (approved)",
+      "importance": 0.0807,
+      "std": 0.0145
+    },
+    {
+      "feature": "Curricular units 2nd sem (enrolled)",
+      "importance": 0.0423,
+      "std": 0.0087
+    },
+    {
+      "feature": "Tuition fees up to date",
+      "importance": 0.0298,
+      "std": 0.0019
+    },
+    {
+      "feature": "Curricular units 1st sem (enrolled)",
+      "importance": 0.0182,
+      "std": 0.0051
+    },
+    {
+      "feature": "Age at enrollment",
+      "importance": 0.0115,
+      "std": 0.0056
+    },
+    {
+      "feature": "Father's occupation",
+      "importance": 0.0059,
+      "std": 0.0023
+    },
+    {
+      "feature": "Curricular units 2nd sem (evaluations)",
+      "importance": 0.005,
+      "std": 0.0038
+    },
+    {
+      "feature": "Curricular units 2nd sem (grade)",
+      "importance": 0.005,
+      "std": 0.0059
+    },
+    {
+      "feature": "GDP",
+      "importance": 0.0043,
+      "std": 0.0043
+    },
+    {
+      "feature": "Admission grade",
+      "importance": 0.0038,
+      "std": 0.003
+    },
+    {
+      "feature": "Mother's qualification",
+      "importance": 0.0031,
+      "std": 0.0022
+    },
+    {
+      "feature": "Unemployment rate",
+      "importance": 0.0029,
+      "std": 0.0034
+    },
+    {
+      "feature": "Father's qualification",
+      "importance": 0.0029,
+      "std": 0.0015
+    },
+    {
+      "feature": "Curricular units 1st sem (without evaluations)",
+      "importance": 0.002,
+      "std": 0.0
+    }
+  ],
+  "paired_t_tests": [
+    {
+      "comparison": "Random Forest vs Logistic Regression",
+      "mean_diff": -0.003,
+      "t_stat": -0.395,
+      "p_value": 0.7128,
+      "significant_at_0.05": false
+    },
+    {
+      "comparison": "Random Forest vs k-NN",
+      "mean_diff": 0.0595,
+      "t_stat": 8.306,
+      "p_value": 0.0011,
+      "significant_at_0.05": true
+    },
+    {
+      "comparison": "Random Forest vs SVM (RBF)",
+      "mean_diff": -0.001,
+      "t_stat": -0.241,
+      "p_value": 0.8211,
+      "significant_at_0.05": false
+    },
+    {
+      "comparison": "Random Forest vs Gradient Boosting",
+      "mean_diff": 0.003,
+      "t_stat": 0.64,
+      "p_value": 0.557,
+      "significant_at_0.05": false
+    }
+  ],
+  "comparison": [
+    {
+      "model": "random_forest",
+      "accuracy": 0.7616,
+      "balanced_accuracy": 0.708,
+      "f1_macro": 0.7095,
+      "f1_weighted": 0.7633,
+      "roc_auc_ovr": 0.9045,
+      "mcc": 0.6131,
+      "kappa": 0.6115,
+      "inference_ms_per_row": 0.2153
+    },
+    {
+      "model": "svm_rbf",
+      "accuracy": 0.7424,
+      "balanced_accuracy": 0.7173,
+      "f1_macro": 0.705,
+      "f1_weighted": 0.7558,
+      "roc_auc_ovr": 0.9038,
+      "mcc": 0.6017,
+      "kappa": 0.5947,
+      "inference_ms_per_row": 0.1766
+    },
+    {
+      "model": "gradient_boosting",
+      "accuracy": 0.7627,
+      "balanced_accuracy": 0.6893,
+      "f1_macro": 0.6953,
+      "f1_weighted": 0.7564,
+      "roc_auc_ovr": 0.9031,
+      "mcc": 0.6084,
+      "kappa": 0.6066,
+      "inference_ms_per_row": 0.0847
+    },
+    {
+      "model": "logistic_regression",
+      "accuracy": 0.7322,
+      "balanced_accuracy": 0.7057,
+      "f1_macro": 0.6939,
+      "f1_weighted": 0.7448,
+      "roc_auc_ovr": 0.9045,
+      "mcc": 0.5843,
+      "kappa": 0.5783,
+      "inference_ms_per_row": 0.0317
+    },
+    {
+      "model": "knn",
+      "accuracy": 0.7311,
+      "balanced_accuracy": 0.637,
+      "f1_macro": 0.6433,
+      "f1_weighted": 0.7143,
+      "roc_auc_ovr": 0.853,
+      "mcc": 0.5509,
+      "kappa": 0.5443,
+      "inference_ms_per_row": 0.6655
+    },
+    {
+      "model": "dummy_most_frequent",
+      "accuracy": 0.4994,
+      "balanced_accuracy": 0.3333,
+      "f1_macro": 0.2221,
+      "f1_weighted": 0.3327,
+      "roc_auc_ovr": 0.5,
+      "mcc": 0.0,
+      "kappa": 0.0,
+      "inference_ms_per_row": 0.1157
+    }
+  ]
+}

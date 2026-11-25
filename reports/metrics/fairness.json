@@ -1,0 +1,168 @@
+{
+  "model": "random_forest",
+  "n_test": 885,
+  "subgroups": [
+    {
+      "attribute": "Gender",
+      "subgroup": "male",
+      "n": 315,
+      "accuracy": 0.7175,
+      "macro_f1": 0.6773,
+      "dropout_recall": 0.7034,
+      "flagged_dropout_share": 0.3841,
+      "actual_dropout_share": 0.4603
+    },
+    {
+      "attribute": "Gender",
+      "subgroup": "female",
+      "n": 570,
+      "accuracy": 0.7614,
+      "macro_f1": 0.7055,
+      "dropout_recall": 0.6906,
+      "flagged_dropout_share": 0.214,
+      "actual_dropout_share": 0.2439
+    },
+    {
+      "attribute": "Scholarship holder",
+      "subgroup": "scholarship",
+      "n": 205,
+      "accuracy": 0.8195,
+      "macro_f1": 0.6268,
+      "dropout_recall": 0.5263,
+      "flagged_dropout_share": 0.0878,
+      "actual_dropout_share": 0.0927
+    },
+    {
+      "attribute": "Scholarship holder",
+      "subgroup": "no scholarship",
+      "n": 680,
+      "accuracy": 0.7235,
+      "macro_f1": 0.6937,
+      "dropout_recall": 0.7094,
+      "flagged_dropout_share": 0.3309,
+      "actual_dropout_share": 0.3897
+    },
+    {
+      "attribute": "Tuition fees up to date",
+      "subgroup": "fees up to date",
+      "n": 776,
+      "accuracy": 0.7268,
+      "macro_f1": 0.6652,
+      "dropout_recall": 0.5707,
+      "flagged_dropout_share": 0.1881,
+      "actual_dropout_share": 0.2461
+    },
+    {
+      "attribute": "Tuition fees up to date",
+      "subgroup": "fees in arrears",
+      "n": 109,
+      "accuracy": 0.8807,
+      "macro_f1": 0.6439,
+      "dropout_recall": 0.957,
+      "flagged_dropout_share": 0.8899,
+      "actual_dropout_share": 0.8532
+    },
+    {
+      "attribute": "Debtor",
+      "subgroup": "debtor",
+      "n": 114,
+      "accuracy": 0.7632,
+      "macro_f1": 0.7142,
+      "dropout_recall": 0.8254,
+      "flagged_dropout_share": 0.5175,
+      "actual_dropout_share": 0.5526
+    },
+    {
+      "attribute": "Debtor",
+      "subgroup": "not a debtor",
+      "n": 771,
+      "accuracy": 0.7432,
+      "macro_f1": 0.6877,
+      "dropout_recall": 0.6606,
+      "flagged_dropout_share": 0.2387,
+      "actual_dropout_share": 0.2866
+    },
+    {
+      "attribute": "Age band",
+      "subgroup": "21-25",
+      "n": 180,
+      "accuracy": 0.7278,
+      "macro_f1": 0.7011,
+      "dropout_recall": 0.6379,
+      "flagged_dropout_share": 0.2611,
+      "actual_dropout_share": 0.3222
+    },
+    {
+      "attribute": "Age band",
+      "subgroup": "26-35",
+      "n": 142,
+      "accuracy": 0.7676,
+      "macro_f1": 0.7113,
+      "dropout_recall": 0.7922,
+      "flagged_dropout_share": 0.4859,
+      "actual_dropout_share": 0.5423
+    },
+    {
+      "attribute": "Age band",
+      "subgroup": "36+",
+      "n": 73,
+      "accuracy": 0.8767,
+      "macro_f1": 0.7801,
+      "dropout_recall": 0.9048,
+      "flagged_dropout_share": 0.5479,
+      "actual_dropout_share": 0.5753
+    },
+    {
+      "attribute": "Age band",
+      "subgroup": "<=20",
+      "n": 490,
+      "accuracy": 0.7265,
+      "macro_f1": 0.6529,
+      "dropout_recall": 0.5794,
+      "flagged_dropout_share": 0.1776,
+      "actual_dropout_share": 0.2184
+    }
+  ],
+  "gaps": [
+    {
+      "attribute": "Age band",
+      "max_dropout_recall": 0.9048,
+      "min_dropout_recall": 0.5794,
+      "recall_gap": 0.3254,
+      "accuracy_gap": 0.1502,
+      "flag_rate_gap": 0.3703
+    },
+    {
+      "attribute": "Debtor",
+      "max_dropout_recall": 0.8254,
+      "min_dropout_recall": 0.6606,
+      "recall_gap": 0.1648,
+      "accuracy_gap": 0.02,
+      "flag_rate_gap": 0.2788
+    },
+    {
+      "attribute": "Gender",
+      "max_dropout_recall": 0.7034,
+      "min_dropout_recall": 0.6906,
+      "recall_gap": 0.0128,
+      "accuracy_gap": 0.0439,
+      "flag_rate_gap": 0.1701
+    },
+    {
+      "attribute": "Scholarship holder",
+      "max_dropout_recall": 0.7094,
+      "min_dropout_recall": 0.5263,
+      "recall_gap": 0.1831,
+      "accuracy_gap": 0.096,
+      "flag_rate_gap": 0.2431
+    },
+    {
+      "attribute": "Tuition fees up to date",
+      "max_dropout_recall": 0.957,
+      "min_dropout_recall": 0.5707,
+      "recall_gap": 0.3863,
+      "accuracy_gap": 0.1539,
+      "flag_rate_gap": 0.7018
+    }
+  ]
+}

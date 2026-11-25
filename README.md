@@ -48,6 +48,16 @@ python -m src.fairness     # subgroup audit
 uvicorn src.app:app --host 0.0.0.0 --port 8000        # web UI at /, API docs at /docs
 ```
 
+### Prebuilt models (no training needed)
+
+The tuned pipelines are attached to the **[v1.0.0 release](https://github.com/Jignesh217/aiml-mini-project/releases/tag/v1.0.0)** (~36 MB, with `SHA256SUMS.txt`), so a grader can load a working model without waiting for the ~45 min search:
+
+```bash
+curl -LO https://github.com/Jignesh217/aiml-mini-project/releases/download/v1.0.0/random_forest.joblib
+```
+
+`artifacts/models/*.joblib` is git-ignored on purpose; pushing a `v*` tag makes `.github/workflows/release-models.yml` retrain from the committed dataset and re-attach the files.
+
 Stages can also be run one at a time:
 
 ```bash

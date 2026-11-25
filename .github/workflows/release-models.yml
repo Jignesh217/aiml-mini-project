@@ -1,0 +1,69 @@
+name: Publish trained models
+
+# The .joblib artefacts are git-ignored so the repository stays small.
+# Pushing a v* tag rebuilds them from the committed dataset (data/raw/data.csv),
+# using the pinned requirements and seed 42, and attaches them to the release
+# for that tag. GITHUB_TOKEN is provided by the runner, so no secret is needed.
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  publish-models:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install pinned dependencies
+        run: pip install -r requirements.txt
+
+      - name: Train and tune the model zoo (Parts D/E/F)
+        run: python -m src.train
+
+      - name: Checksums
+        run: |
+          cd artifacts/models
+          sha256sum *.joblib > SHA256SUMS.txt
+          ls -lh
+          cat SHA256SUMS.txt
+
+      - name: Create release with model assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" \
+            --title "Trained models $TAG" \
+            --notes "Tuned scikit-learn pipelines for the student dropout / academic-success project, rebuilt on this tag from the committed dataset with \`seed=42\`.
+
+          | file | model |
+          |---|---|
+          | \`random_forest.joblib\` | primary model — RandomForestClassifier (400 trees) |
+          | \`gradient_boosting.joblib\` | HistGradientBoostingClassifier |
+          | \`logistic_regression.joblib\` | LogisticRegression (balanced, L2) |
+          | \`svm_rbf.joblib\` | SVC (RBF, Platt-scaled probabilities) |
+          | \`knn.joblib\` | KNeighborsClassifier |
+          | \`dummy_most_frequent.joblib\` | DummyClassifier baseline |
+
+          \`SHA256SUMS.txt\` lists the checksums. Load one with:
+
+          \`\`\`python
+          import joblib, pandas as pd
+          model = joblib.load('random_forest.joblib')      # full pipeline: preprocessing + estimator
+          row = pd.read_csv('data/processed/test.csv').drop(columns=['Target']).iloc[[0]]
+          print(model.predict(row), model.predict_proba(row).round(3))
+          \`\`\`
+
+          Models were produced with \`requirements.txt\` (scikit-learn 1.9.1); use the same pins to unpickle." \
+            artifacts/models/*.joblib \
+            artifacts/models/SHA256SUMS.txt

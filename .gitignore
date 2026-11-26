@@ -15,6 +15,10 @@ env/
 # Large generated artefacts (recreated by `python -m run_all`; see README)
 artifacts/models/*.joblib
 
+# Raw external downloads (rebuilt by `python -m src.fetch_oulad`)
+data/external/oulad.zip
+data/external/oulad_raw/
+
 # Run logs
 reports/*.log
 

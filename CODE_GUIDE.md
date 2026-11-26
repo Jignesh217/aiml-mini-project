@@ -1877,6 +1877,69 @@ jupyter==1.1.1   nbconvert==7.16.4
   `pip install -r requirements.txt` gives a complete environment (the alternative — a
   separate `requirements-dev.txt` — is extra ceremony for a one-user project).
 
+### 5.13 `src/fetch_oulad.py` — the bigger dataset (optional module)
+
+Everything above trains on 4,424 students. If the question is "can this hold up on more
+data?", the honest answer needs a bigger, *different* dataset, not more rows of the same
+one. This module builds that: the **Open University Learning Analytics Dataset** (OULAD),
+32,593 student-presentations from 28,785 students across 22 module presentations, with
+10,655,280 daily clickstream rows. Same question (will this student withdraw?), 7.4× the
+rows, and a rich behavioural signal the original data does not have.
+
+- **Why a loader is needed at all.** OULAD is *relational*: `studentInfo` (demographics
+  and result), `studentRegistration` (start/end dates), `assessments` + `studentAssessment`
+  (marks), `vle` + `studentVle` (clicks per site per day), `courses`. A classifier cannot
+  eat seven tables, so the module performs the join and the aggregation once and writes a
+  single flat file — the same shape of artefact as `data/processed/train.csv`.
+- **`download()`** fetches the UCI mirror (`archive.ics.uci.edu/dataset/349`) with
+  `urllib.request.urlretrieve`, then checks the byte count against `EXPECTED_BYTES`. The size
+  check is the cheap substitute for a checksum: an HTML error page saved as `oulad.zip`
+  fails loudly instead of failing mysteriously three steps later.
+- **`extract()`** pulls only the seven needed CSVs out of the zip into
+  `data/external/oulad_raw/`, so the 433 MB `studentVle.csv` never enters git
+  (see `.gitignore`) and the repo stays small.
+- **`assessment_features()`** joins `studentAssessment` to `assessments` to recover each
+  assessment's weight and deadline, then aggregates per student: number of assessments,
+  number submitted, mean/min score, `weighted_score` (the closest analogue of a final
+  grade), `n_late` (submitted after the deadline) and `n_banked` (credit carried over from
+  an earlier attempt). `submit_rate = submitted / offered` is the single strongest
+  behavioural feature in the resulting table.
+  The `'?'` markers in the source (exam rows have no day offset, some scores are blank)
+  are coerced with `pd.to_numeric(..., errors="coerce")`; that is why the columns arrive as
+  text and why a bare comparison raises `TypeError: '<' not supported ... 'str' and 'int'`
+  if the coercion is skipped.
+- **`vle_features()`** reads the entire 433 MB clickstream in one pass with explicit
+  dtypes (`VLE_DTYPES`: `int32` ids and clicks, `int16` day offsets, categoricals for the
+  module codes). As text that file is 433 MB; with these dtypes the in-memory frame is about
+  250 MB, which is why 4 GB of RAM is enough on a laptop. It then aggregates total clicks,
+  active days (`nunique` of the day column), distinct sites, first/last active day, and the
+  derived `clicks_per_active_day`.
+- **`build()`** left-joins everything onto `studentInfo` so the row count stays exactly
+  32,593 — an inner join would silently drop the students with no clicks, who are
+  disproportionately the ones who withdrew. It adds four ratio/flag features
+  (`no_registration_date`, `registered_after_start`, `credits_per_attempt`,
+  `clicks_per_credit`) and the target `dropout = (final_result == "Withdrawn")`.
+- **`LEAKY_COLUMNS`** is the most important line in the file. `date_unregistration`
+  records when the student left — using it predicts withdrawal with 99.7 % accuracy for a
+  reason that does not generalise, and `last_active_day`/`active_span`/`withdrew_before_end`
+  are the same information in disguise. The loader keeps them (they are useful for
+  description) but names them so they can be dropped in one line. This is exactly the
+  leakage discussion in §6.12, made concrete on a second dataset.
+- **Output.** `data/external/oulad_student_level.csv` — 32,593 × 35, 6.4 MB, committed, with
+  `dropout` (31.2 % positive) and the raw 4-class `final_result` for a multi-class variant.
+
+Measured on that file (80/20 stratified split, seed 42, `LEAKY_COLUMNS` dropped):
+HistGradientBoosting 0.8750 accuracy / 0.8072 F1 / 0.9473 AUC, Random Forest 0.8676 / 0.7915
+/ 0.9435, Logistic Regression 0.8208 / 0.7498 / 0.8804. Those numbers are *not* directly
+comparable with the 0.76 accuracy in §7 — OULAD is a binary task on distance-learning
+students with clickstream data, so it is easier than the three-class problem here. The
+point of the second dataset is scale and a sanity check, not a leaderboard entry.
+
+```bash
+python -m src.fetch_oulad            # download + join + write the flat CSV (~40 s)
+python -m src.fetch_oulad --skip-build   # download and extract only
+```
+
 ## 6. The mathematics, basic to advanced
 
 This section explains the theory the code implements, in the order a beginner needs it.

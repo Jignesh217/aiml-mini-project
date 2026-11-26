@@ -58,6 +58,36 @@ curl -LO https://github.com/Jignesh217/aiml-mini-project/releases/download/v1.0.
 
 `artifacts/models/*.joblib` is git-ignored on purpose; pushing a `v*` tag makes `.github/workflows/release-models.yml` retrain from the committed dataset and re-attach the files.
 
+### Bigger dataset: OULAD (32,593 students)
+
+The assignment data (UCI #697) has 4,424 rows. For a larger training set this repo also
+ships a builder for the Open University Learning Analytics Dataset: **32,593
+student-presentations — 7.4× more rows — 28,785 distinct students, 22 module
+presentations and 10,655,280 clickstream rows**, CC BY 4.0.
+
+```bash
+python -m src.fetch_oulad    # download 45 MB, join the 7 source tables, write one flat CSV
+```
+
+Output: [`data/external/oulad_student_level.csv`](data/external/oulad_student_level.csv)
+(32,593 × 35, 6.4 MB, committed), one row per student-presentation: demographics,
+registration offsets, assessment aggregates (mean/weighted score, late and banked counts)
+and clickstream aggregates (clicks, active days, distinct sites). Target `dropout`
+(1 = `Withdrawn`, **31.2 %** of rows) plus the raw 4-class `final_result`.
+
+Sanity benchmark — 80/20 stratified split, seed 42, the post-outcome columns listed in
+`src/fetch_oulad.LEAKY_COLUMNS` removed:
+
+| model | accuracy | F1 | ROC-AUC |
+|---|---|---|---|
+| HistGradientBoosting | 0.8750 | 0.8072 | 0.9473 |
+| Random Forest (200 trees) | 0.8676 | 0.7915 | 0.9435 |
+| Logistic Regression | 0.8208 | 0.7498 | 0.8804 |
+
+Keep `date_unregistration` in the feature set and accuracy jumps to 0.997 — for the wrong
+reason, because that column *is* the withdrawal. The loader keeps it for description and
+lists it in `LEAKY_COLUMNS` so it is easy to drop.
+
 Stages can also be run one at a time:
 
 ```bash
@@ -145,11 +175,13 @@ src/preprocess.py      Part D — cleaning, 10 engineered features, ColumnTransf
 src/train.py           Parts E & F — stratified split, 5-fold CV, randomised search, export
 src/evaluate.py        Part G — 8 metrics, confusion/ROC/PR, permutation importance, t-tests
 src/fairness.py        Part H — subgroup recall and flag-rate audit
+src/fetch_oulad.py     optional — builds the bigger OULAD table (32,593 rows)
 src/app.py             Part H — FastAPI service (validation, logging, /health, /metrics)
 src/templates/         Part H — the browser form
 run_all.py             one command for the whole workflow
 data/raw/data.csv      untouched UCI source (semicolon separated)
 data/processed/        the exact train / test partitions used everywhere
+data/external/         OULAD student-level table (raw download is git-ignored)
 reports/figures/       14 figures used in the report
 reports/metrics/       every number quoted in the report (JSON/CSV)
 notebooks/             generated + executed walkthrough notebook

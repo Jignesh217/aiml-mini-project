@@ -354,10 +354,11 @@ once — the same import in two files is not re-explained.
 
 ### 5.1 `src/config.py` — the single source of truth
 
-**What it is:** 118 lines, no logic, only constants. **Why it exists:** every choice a
-marker might question (seed, split ratio, metric, model, feature lists) is written
-down once, in one file. The report can cite it, the tests can import it, and switching
-the allocated algorithm is a one-line edit.
+**What it is:** ~270 lines, no modelling logic, only constants and one dispatch. **Why it
+exists:** every choice a marker might question (seed, split ratio, metric, model, feature
+lists) is written down once, in one file. The report can cite it, the tests can import it,
+and switching the allocated algorithm is a one-line edit. It also decides *which dataset*
+the whole project runs on (see §5.14).
 
 ```python
 from pathlib import Path
@@ -380,6 +381,10 @@ for _p in (DATA_PROCESSED, FIGURES, METRICS_DIR, MODELS_DIR):
   from `ROOT`, so the project runs from any working directory and on any OS (no
   hard-coded `C:\\Users\\...`, no `/home/...`). This is the single most common reason
   student projects fail to run on the examiner's laptop.
+- **`DATASET`** — read once from `STUDENT_DATASET` (default `"uci"`) and then used to
+  choose the input file, the target column, the class labels, the feature groups and the
+  four output folders. Nothing else in the project is allowed to branch on the filename.
+  The full reasoning is in §5.14.
 - `_p.mkdir(parents=True, exist_ok=True)` at import time — **why:** every stage writes
   output without first checking that the folder exists. `exist_ok=True` makes it
   idempotent (calling it 100 times is harmless); `parents=True` creates intermediate
@@ -1939,6 +1944,93 @@ point of the second dataset is scale and a sanity check, not a leaderboard entry
 python -m src.fetch_oulad            # download + join + write the flat CSV (~40 s)
 python -m src.fetch_oulad --skip-build   # download and extract only
 ```
+
+### 5.14 `STUDENT_DATASET` — one pipeline, two datasets
+
+A second dataset is only useful if the **same** pipeline, not a fork of it, can learn
+from it. `src/config.py` therefore resolves the dataset first and derives everything else
+from it; no other module knows which file the rows came from.
+
+```python
+DATASET = os.environ.get("STUDENT_DATASET", "uci").strip().lower()
+if DATASET not in ("uci", "oulad"):
+    raise ValueError(f"STUDENT_DATASET must be 'uci' or 'oulad', got {DATASET!r}")
+
+if DATASET == "uci":
+    DATA_PROCESSED = ROOT / "data" / "processed"
+    FIGURES = REPORTS / "figures"
+    METRICS_DIR = REPORTS / "metrics"
+    MODELS_DIR = ROOT / "artifacts" / "models"
+else:
+    DATA_PROCESSED = ROOT / "data" / "processed" / DATASET
+    FIGURES = REPORTS / "figures" / DATASET
+    METRICS_DIR = REPORTS / "metrics" / DATASET
+    MODELS_DIR = ROOT / "artifacts" / "models" / DATASET
+```
+
+- **Why an environment variable and not a constant?** The committed `reports/` and
+  `data/processed/` hold the UCI #697 evidence quoted in `REPORT.md`. A configuration
+  flag inside the file invites "which value was committed?" confusion and a dirty diff;
+  an environment variable is per-run, so `main` always means UCI and an experiment always
+  names its dataset: `STUDENT_DATASET=oulad python -m src.train`.
+- **Why fail loudly on an unknown value?** A typo such as `STUDENT_DATASET=oulad2` would
+  otherwise silently fall back to the default and you would spend an hour reading the
+  wrong numbers.
+- **Why sub-directories for the non-default dataset?** `src.train` writes
+  `train.csv`/`test.csv`, `evaluate` writes figures 07–12 and `train` writes
+  `cv_results.json`. Writing those on top of the tracked UCI files would overwrite the
+  report's evidence with a different dataset's numbers — the worst kind of silent
+  corruption. Each dataset owning its own folder makes both runs coexist.
+
+What else the switch conditionalises, and why each piece is data-dependent:
+
+| constant | UCI #697 | OULAD | why it cannot be shared |
+|---|---|---|---|
+| `TARGET` | `Target` | `dropout` | different column names |
+| `TARGET_ORDER` | Dropout, Enrolled, Graduate | Completed, Dropout | 3 classes vs binary; every confusion matrix, ROC and fairness row iterates this list |
+| `CLASS_COLORS` | red/amber/teal | teal/red | the same colour must mean the same class in every figure |
+| `BINARY_FEATURES` | 8 yes/no flags | disability + 2 registration flags | feature sets do not intersect |
+| `NOMINAL_FEATURES` | 9 coded attributes | gender, region, education, IMD, age band, module, presentation | ditto |
+| `NUMERIC_FEATURES` | 19 grades/counts/macro indicators | 18 aggregates | ditto |
+| `ENGINEERED_FEATURES` | semester approval ratios | late rate, submission/credit ratios | the domain questions differ |
+| `DROP_COLUMNS` | `[]` | id, `final_result` + 4 post-outcome columns | leakage is dataset-specific |
+
+Downstream, each module makes exactly one dataset decision, and nothing else changes:
+
+- **`data_loader.load_raw`** dispatches to `_load_oulad`, which maps `disability` Y/N →
+  1/0, fills *activity* columns with 0 (a missing click row means no clicks, not an
+  unknown value — median-imputing them would invent engagement), drops `DROP_COLUMNS`,
+  and maps the 1/0 target to the string labels in `TARGET_ORDER`. Both loaders then
+  return the same contract: target column named `config.TARGET`, rows only, no leakage.
+- **`preprocess.clean`** needed no dataset branch at all: the grade/count clipping loops
+  match column names that simply do not occur in OULAD, and `drop_duplicates` plus the
+  `isin(TARGET_ORDER)` filter apply unchanged.
+- **`preprocess.engineer`** dispatches to `_engineer_oulad`, which builds `late_rate`,
+  `assessments_per_credit`, `clicks_per_assessment`, `score_range` and `weighted_gap` —
+  all row-wise, so they stay inside the fitted pipeline and cannot leak.
+- **`evaluate._auc`** picks the right ROC-AUC: `roc_auc_score(y, proba[:, 1],
+  pos_label=...)` for two classes, weighted one-vs-rest for three. The old single call
+  with `multi_class="ovr"` raises on binary labels, and `label_binarize` returns one
+  column instead of three, which is why `plot_roc` and `plot_precision_recall` branch on
+  `len(classes)`. `plot_confusion` reads its support count from `len(y_test)` instead of
+  a hard-coded 885, and the PR figure allocates one panel per class rather than three.
+- **`fairness`** swaps `ATTRIBUTES` (UCI: gender, scholarship, fees, debtor; OULAD:
+  gender, disability, IMD band) and `age_groups` (derived bands vs the shipped
+  `age_band`). `dropout_recall` still asks the same operational question.
+- **`eda`** keeps its plotting code and swaps the column lists in `DIST_COLS`,
+  `BOX_COLS`, `SCATTER` and `SUBGROUP_SPECS`; figure titles count classes from
+  `TARGET_ORDER` instead of asserting "three-class".
+- **`train`** required no change at all — it calls `clean(load_raw())` and lets
+  `config.NUMERIC_FEATURES + ENGINEERED_FEATURES` decide what the preprocessor sees.
+
+```bash
+STUDENT_DATASET=oulad python -m src.train               # all models, 32,588 rows after dedup
+STUDENT_DATASET=oulad STUDENT_PRIMARY_MODEL=gradient_boosting python -m src.evaluate
+```
+
+Expect the OULAD run to be slower than UCI: 7.4× the rows and ~66 preprocessed columns,
+so the random-forest search (25 draws × 5 folds × 400 trees) is the long pole, and
+`train` also spends one full validation-curve sweep on the forest for Figure 14.
 
 ## 6. The mathematics, basic to advanced
 

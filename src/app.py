@@ -96,7 +96,10 @@ def predict(payload: StudentRecord, request: Request) -> dict:
     proba = model.predict_proba(row)[0]
     classes = list(model.classes_)
     latency_ms = (time.perf_counter() - t0) * 1000
-    order = ["Dropout", "Enrolled", "Graduate"]
+    # report whatever label order the fitted pipeline uses, whatever the
+    # dataset: a 3-class UCI model and a binary OULAD model both work here.
+    order = [c for c in config.TARGET_ORDER if c in classes]
+    order += [c for c in classes if c not in order]
     probs = {c: round(float(proba[classes.index(c)]), 4) for c in order}
     top = max(probs, key=probs.get)
 

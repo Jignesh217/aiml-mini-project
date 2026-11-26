@@ -31,7 +31,7 @@ from . import config
 from .train import model_specs
 
 sns.set_theme(style="whitegrid", context="notebook")
-COLORS = {"Dropout": "#d1495b", "Enrolled": "#edae49", "Graduate": "#00798c"}
+COLORS = dict(config.CLASS_COLORS)
 MODEL_LABELS = {
     "dummy_most_frequent": "Dummy (majority)",
     "logistic_regression": "Logistic Regression",
@@ -47,6 +47,17 @@ def _proba(model, X):
         return model.predict_proba(X)
     scores = model.decision_function(X)
     return (scores - scores.min()) / (scores.max() - scores.min() + 1e-9)
+
+
+def _auc(y_true, proba, classes) -> float:
+    """Weighted one-vs-rest AUC, or a plain positive-class AUC for 2 classes."""
+    if len(classes) == 2:
+        # roc_auc_score no longer takes pos_label: encode the positive class
+        # (= the second label, "Dropout") as 1 and score the matching column.
+        y_bin = (np.asarray(y_true) == classes[1]).astype(int)
+        return roc_auc_score(y_bin, proba[:, 1])
+    return roc_auc_score(y_true, proba, multi_class="ovr", average="weighted",
+                         labels=list(classes))
 
 
 def evaluate_models(X_test, y_test) -> pd.DataFrame:
@@ -66,9 +77,7 @@ def evaluate_models(X_test, y_test) -> pd.DataFrame:
             "balanced_accuracy": balanced_accuracy_score(y_test, pred),
             "f1_macro": f1_score(y_test, pred, average="macro"),
             "f1_weighted": f1_score(y_test, pred, average="weighted"),
-            "roc_auc_ovr": roc_auc_score(y_test, proba, multi_class="ovr",
-                                         average="weighted",
-                                         labels=list(model.classes_)),
+            "roc_auc_ovr": _auc(y_test, proba, list(model.classes_)),
             "mcc": matthews_corrcoef(y_test, pred),
             "kappa": cohen_kappa_score(y_test, pred),
             "inference_ms_per_row": infer_ms,
@@ -109,8 +118,8 @@ def plot_confusion(model, X_test, y_test) -> dict:
         ax.set_title(f"Confusion matrix - {title}")
         ax.set_xlabel("predicted")
         ax.set_ylabel("actual")
-    fig.suptitle(f"Figure 8 - {MODEL_LABELS.get(config.PRIMARY_MODEL)} on 885 unseen students",
-                 fontsize=12)
+    fig.suptitle(f"Figure 8 - {MODEL_LABELS.get(config.PRIMARY_MODEL)} on "
+                 f"{len(y_test):,} unseen students", fontsize=12)
     fig.tight_layout()
     fig.savefig(config.FIGURES / "08_confusion_matrix.png", dpi=150, bbox_inches="tight")
     plt.close(fig)
@@ -129,14 +138,18 @@ def plot_confusion(model, X_test, y_test) -> dict:
 
 
 def plot_roc(models: dict, X_test, y_test) -> None:
-    y_bin = label_binarize(y_test, classes=config.TARGET_ORDER)
     fig, ax = plt.subplots(figsize=(7, 6))
     for name, model in models.items():
         if name == "dummy_most_frequent":
             continue
         proba = _proba(model, X_test)
-        fpr, tpr, _ = roc_curve(y_bin.ravel(), proba.ravel())
-        auc = roc_auc_score(y_test, proba, multi_class="ovr", average="weighted")
+        classes = list(model.classes_)
+        auc = _auc(y_test, proba, classes)
+        if len(classes) == 2:
+            fpr, tpr, _ = roc_curve(y_test, proba[:, 1], pos_label=str(classes[1]))
+        else:
+            y_bin = label_binarize(y_test, classes=classes)
+            fpr, tpr, _ = roc_curve(y_bin.ravel(), proba.ravel())
         ax.plot(fpr, tpr, lw=2, label=f"{MODEL_LABELS[name]} (AUC={auc:.3f})")
     ax.plot([0, 1], [0, 1], "k--", lw=1)
     ax.set_xlabel("false positive rate")
@@ -150,12 +163,17 @@ def plot_roc(models: dict, X_test, y_test) -> None:
 
 def plot_precision_recall(model, X_test, y_test) -> None:
     proba = _proba(model, X_test)
-    y_bin = label_binarize(y_test, classes=list(model.classes_))
-    fig, axes = plt.subplots(1, 3, figsize=(15, 4.3), sharey=True)
-    for i, cls in enumerate(model.classes_):
+    classes = list(model.classes_)
+    # one indicator column per class -> works for the 2-class and 3-class case
+    y_bin = np.column_stack([(y_test == c).to_numpy() for c in classes])
+    fig, axes = plt.subplots(1, len(classes), figsize=(5 * len(classes), 4.3),
+                             sharey=True, squeeze=False)
+    axes = axes.ravel()
+    for i, cls in enumerate(classes):
+        colour = COLORS.get(cls, "#4c72b0")
         prec, rec, _ = precision_recall_curve(y_bin[:, i], proba[:, i])
-        axes[i].plot(rec, prec, lw=2, color=COLORS[cls])
-        axes[i].fill_between(rec, prec, alpha=0.15, color=COLORS[cls])
+        axes[i].plot(rec, prec, lw=2, color=colour)
+        axes[i].fill_between(rec, prec, alpha=0.15, color=colour)
         axes[i].axhline(y_bin[:, i].mean(), ls="--", color="grey", lw=1,
                         label=f"baseline {y_bin[:, i].mean():.2f}")
         axes[i].set_title(f"{cls}")

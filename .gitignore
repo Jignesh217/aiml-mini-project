@@ -19,6 +19,12 @@ artifacts/models/*.joblib
 data/external/oulad.zip
 data/external/oulad_raw/
 
+# Outputs of a STUDENT_DATASET=oulad run (the committed UCI evidence stays intact)
+data/processed/oulad/
+reports/metrics/oulad/
+reports/figures/oulad/
+artifacts/models/oulad/
+
 # Run logs
 reports/*.log
 

@@ -88,7 +88,35 @@ Keep `date_unregistration` in the feature set and accuracy jumps to 0.997 — fo
 reason, because that column *is* the withdrawal. The loader keeps it for description and
 lists it in `LEAKY_COLUMNS` so it is easy to drop.
 
-Stages can also be run one at a time:
+#### Training the real pipeline on OULAD
+
+The bigger table is wired into the main pipeline, not a side script: one environment
+variable switches dataset, target, feature groups, class labels and output folders.
+Nothing has to be edited.
+
+```bash
+STUDENT_DATASET=oulad python -m src.train                  # D/E/F on all 32,593 rows
+STUDENT_DATASET=oulad python -m src.train logistic_regression   # or one model
+STUDENT_DATASET=oulad python -m src.evaluate               # G  hold-out metrics + figures 07–12
+STUDENT_DATASET=oulad python -m src.fairness               # H  subgroup audit on gender/disability/IMD
+STUDENT_DATASET=oulad python -m src.eda                    # B/C statistics + figures 01–06
+```
+
+What the switch changes:
+
+| | `STUDENT_DATASET=uci` (default) | `STUDENT_DATASET=oulad` |
+|---|---|---|
+| input | `data/raw/data.csv` | `data/external/oulad_student_level.csv` |
+| target | `Target`, 3 classes | `dropout` → `Completed` / `Dropout` |
+| features | 36 attributes, 10 engineered | 28 attributes, 5 engineered |
+| governance columns dropped | — | id, `final_result`, 4 post-outcome columns |
+| outputs | `data/processed/`, `reports/{metrics,figures}/`, `artifacts/models/` | same paths under a `oulad/` sub-folder |
+
+`STUDENT_PRIMARY_MODEL=<name>` (e.g. `gradient_boosting`) overrides `PRIMARY_MODEL` when
+you want to evaluate a single model without touching `src/config.py`. The committed UCI
+results in `reports/` are never overwritten by a run on a different dataset.
+
+Stages can also be run one at a time (`STUDENT_DATASET=oulad` prefix works on every one):
 
 ```bash
 python -m src.data_loader           # A  profile the dataset

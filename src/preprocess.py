@@ -56,6 +56,8 @@ def clean(df: pd.DataFrame) -> pd.DataFrame:
 # 2. Feature engineering (domain motivated)
 # --------------------------------------------------------------------------
 def engineer(df: pd.DataFrame) -> pd.DataFrame:
+    if config.DATASET == "oulad":
+        return _engineer_oulad(df)
     df = df.copy()
     e1 = "Curricular units 1st sem (enrolled)"
     e2 = "Curricular units 2nd sem (enrolled)"
@@ -78,6 +80,23 @@ def engineer(df: pd.DataFrame) -> pd.DataFrame:
     df["evaluations_per_enrolled"] = np.where(
         df["total_enrolled"] > 0, (df[v1] + df[v2]) / df["total_enrolled"], 0.0)
     df["has_zero_approved"] = ((df[a1] == 0) | (df[a2] == 0)).astype("int8")
+    return df
+
+
+def _engineer_oulad(df: pd.DataFrame) -> pd.DataFrame:
+    """Domain-motivated ratios on top of the OULAD aggregates.
+
+    Every term is either row-wise or a ratio of two existing columns, so it
+    stays inside the pipeline and cannot leak test information.
+    """
+    df = df.copy()
+    df["late_rate"] = (df["n_late"] / df["n_submitted"].replace(0, np.nan)).fillna(0.0)
+    df["assessments_per_credit"] = (
+        df["n_assessments"] / df["studied_credits"].replace(0, np.nan)).fillna(0.0)
+    df["clicks_per_assessment"] = (
+        df["total_clicks"] / df["n_assessments"].replace(0, np.nan)).fillna(0.0)
+    df["score_range"] = (df["mean_score"] - df["min_score"]).fillna(0.0)
+    df["weighted_gap"] = (df["weighted_score"] - df["mean_score"]).fillna(0.0)
     return df
 
 

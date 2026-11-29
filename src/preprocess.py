@@ -28,15 +28,35 @@ def clean(df: pd.DataFrame) -> pd.DataFrame:
     df = df.drop_duplicates()
     print(f"    duplicate rows removed: {before - len(df)}")
 
-    # b) impossible / out-of-range values: grades are on the 0-20 scale,
-    #    counts cannot be negative.  Clipping keeps outliers but removes
-    #    physically impossible entries (none expected in this release).
-    grade_cols = [c for c in df.columns if "(grade)" in c]
-    for c in grade_cols:
-        df[c] = df[c].clip(lower=0, upper=20)
+    # b) impossible / out-of-range values:
+    #    - semester curricular unit grades live on 0-20
+    #    - entry grades (Admission grade, Previous qualification (grade)) live on 0-200
+    #    - unit counts cannot be negative
+    #    Clipping keeps valid extreme zeros while removing impossible entries.
+    sem_grade_cols = [
+        c for c in ("Curricular units 1st sem (grade)", "Curricular units 2nd sem (grade)")
+        if c in df.columns
+    ]
+    entry_grade_cols = [
+        c for c in ("Admission grade", "Previous qualification (grade)")
+        if c in df.columns
+    ]
     count_cols = [c for c in df.columns if "Curricular units" in c and "(grade)" not in c]
+
+    clipped_cells = 0
+    for c in sem_grade_cols:
+        before_col = df[c].copy()
+        df[c] = df[c].clip(lower=0, upper=20)
+        clipped_cells += int((before_col != df[c]).sum())
+    for c in entry_grade_cols:
+        before_col = df[c].copy()
+        df[c] = df[c].clip(lower=0, upper=200)
+        clipped_cells += int((before_col != df[c]).sum())
     for c in count_cols:
+        before_col = df[c].copy()
         df[c] = df[c].clip(lower=0)
+        clipped_cells += int((before_col != df[c]).sum())
+    print(f"    out-of-range cells clipped: {clipped_cells}")
 
     # c) target hygiene: keep the three documented classes only
     df[config.TARGET] = df[config.TARGET].astype(str).str.strip()
@@ -47,7 +67,8 @@ def clean(df: pd.DataFrame) -> pd.DataFrame:
     for c in config.NOMINAL_FEATURES:
         df[c] = df[c].astype(str)
     for c in config.BINARY_FEATURES:
-        df[c] = df[c].astype("int8")
+        if not df[c].isna().any():
+            df[c] = df[c].astype("int8")
 
     return df.reset_index(drop=True)
 
@@ -56,8 +77,6 @@ def clean(df: pd.DataFrame) -> pd.DataFrame:
 # 2. Feature engineering (domain motivated)
 # --------------------------------------------------------------------------
 def engineer(df: pd.DataFrame) -> pd.DataFrame:
-    if config.DATASET == "oulad":
-        return _engineer_oulad(df)
     df = df.copy()
     e1 = "Curricular units 1st sem (enrolled)"
     e2 = "Curricular units 2nd sem (enrolled)"
@@ -70,33 +89,30 @@ def engineer(df: pd.DataFrame) -> pd.DataFrame:
 
     df["total_enrolled"] = df[e1] + df[e2]
     df["total_approved"] = df[a1] + df[a2]
-    df["overall_approval_ratio"] = np.where(df["total_enrolled"] > 0,
-                                            df["total_approved"] / df["total_enrolled"], 0.0)
-    df["sem1_approval_ratio"] = np.where(df[e1] > 0, df[a1] / df[e1], 0.0)
-    df["sem2_approval_ratio"] = np.where(df[e2] > 0, df[a2] / df[e2], 0.0)
+    tot_enr = df["total_enrolled"].to_numpy(dtype=float)
+    s1_enr = df[e1].to_numpy(dtype=float)
+    s2_enr = df[e2].to_numpy(dtype=float)
+
+    df["overall_approval_ratio"] = np.divide(
+        df["total_approved"].to_numpy(dtype=float), tot_enr,
+        out=np.zeros(len(df), dtype=float), where=tot_enr > 0,
+    )
+    df["sem1_approval_ratio"] = np.divide(
+        df[a1].to_numpy(dtype=float), s1_enr,
+        out=np.zeros(len(df), dtype=float), where=s1_enr > 0,
+    )
+    df["sem2_approval_ratio"] = np.divide(
+        df[a2].to_numpy(dtype=float), s2_enr,
+        out=np.zeros(len(df), dtype=float), where=s2_enr > 0,
+    )
     df["avg_grade"] = (df[g1] + df[g2]) / 2.0
     df["grade_change"] = df[g2] - df[g1]
     df["approved_change"] = df[a2] - df[a1]
-    df["evaluations_per_enrolled"] = np.where(
-        df["total_enrolled"] > 0, (df[v1] + df[v2]) / df["total_enrolled"], 0.0)
+    df["evaluations_per_enrolled"] = np.divide(
+        (df[v1] + df[v2]).to_numpy(dtype=float), tot_enr,
+        out=np.zeros(len(df), dtype=float), where=tot_enr > 0,
+    )
     df["has_zero_approved"] = ((df[a1] == 0) | (df[a2] == 0)).astype("int8")
-    return df
-
-
-def _engineer_oulad(df: pd.DataFrame) -> pd.DataFrame:
-    """Domain-motivated ratios on top of the OULAD aggregates.
-
-    Every term is either row-wise or a ratio of two existing columns, so it
-    stays inside the pipeline and cannot leak test information.
-    """
-    df = df.copy()
-    df["late_rate"] = (df["n_late"] / df["n_submitted"].replace(0, np.nan)).fillna(0.0)
-    df["assessments_per_credit"] = (
-        df["n_assessments"] / df["studied_credits"].replace(0, np.nan)).fillna(0.0)
-    df["clicks_per_assessment"] = (
-        df["total_clicks"] / df["n_assessments"].replace(0, np.nan)).fillna(0.0)
-    df["score_range"] = (df["mean_score"] - df["min_score"]).fillna(0.0)
-    df["weighted_gap"] = (df["weighted_score"] - df["mean_score"]).fillna(0.0)
     return df
 
 
@@ -123,12 +139,16 @@ def build_preprocessor(scale: bool = True, onehot_min_frequency: int = 20) -> Co
                                  sparse_output=False)),
     ])
 
+    binary_pipe = Pipeline([
+        ("imputer", SimpleImputer(strategy="most_frequent")),
+    ])
+
     numeric_cols = config.NUMERIC_FEATURES + config.ENGINEERED_FEATURES
     return ColumnTransformer(
         transformers=[
             ("num", numeric_pipe, numeric_cols),
             ("cat", nominal_pipe, config.NOMINAL_FEATURES),
-            ("bin", "passthrough", config.BINARY_FEATURES),
+            ("bin", binary_pipe, config.BINARY_FEATURES),
         ],
         remainder="drop",
         verbose_feature_names_out=False,

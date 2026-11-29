@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import time
 
-from src import config, data_loader, eda, evaluate, fairness, train
+from src import bi_analysis, config, data_loader, eda, evaluate, fairness, train
 
 
 def main() -> None:
@@ -18,9 +18,10 @@ def main() -> None:
     print("\n--- Part A: data collection & profiling ---")
     data_loader.main()
 
-    print("\n--- Parts B & C: descriptive statistics + visualisation ---")
+    print("\n--- Parts B & C: descriptive statistics + visualisation + BI ---")
     df = data_loader.load_raw()
     eda.run(df)
+    bi_analysis.main()
 
     print("\n--- Parts D/E/F: cleaning, split, CV, tuning ---")
     cv = train.main()

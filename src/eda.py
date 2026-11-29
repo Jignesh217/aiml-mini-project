@@ -24,36 +24,7 @@ from .data_loader import load_raw
 
 warnings.filterwarnings("ignore")
 sns.set_theme(style="whitegrid", context="notebook")
-PALETTE = dict(config.CLASS_COLORS)
-
-# Columns plotted by each figure, per dataset.  Keeping them in one place is
-# what lets the same exploratory code run on UCI #697 and on OULAD.
-if config.DATASET == "uci":
-    DIST_COLS = ["Admission grade", "Age at enrollment",
-                 "Curricular units 1st sem (approved)",
-                 "Curricular units 2nd sem (approved)",
-                 "Curricular units 1st sem (grade)",
-                 "Curricular units 2nd sem (grade)"]
-    BOX_COLS = ["Curricular units 2nd sem (approved)",
-                "Curricular units 2nd sem (grade)",
-                "Admission grade", "Age at enrollment"]
-    SCATTER = ("Curricular units 1st sem (approved)",
-               "Curricular units 2nd sem (approved)")
-    SUBGROUP_SPECS = [
-        ("Tuition fees up to date", {0: "fees in arrears", 1: "fees up to date"}),
-        ("Scholarship holder", {0: "no scholarship", 1: "scholarship"}),
-        ("Debtor", {0: "not a debtor", 1: "debtor"}),
-    ]
-else:  # OULAD
-    DIST_COLS = ["mean_score", "weighted_score", "total_clicks",
-                 "active_days", "studied_credits", "submit_rate"]
-    BOX_COLS = ["mean_score", "total_clicks", "studied_credits", "active_days"]
-    SCATTER = ("total_clicks", "mean_score")
-    SUBGROUP_SPECS = [
-        ("disability", {0: "no disability", 1: "disability"}),
-        ("gender", {"M": "male", "F": "female"}),
-        ("highest_education", {}),
-    ]
+PALETTE = {"Dropout": "#d1495b", "Enrolled": "#edae49", "Graduate": "#00798c"}
 
 
 # --------------------------------------------------------------------------
@@ -94,6 +65,26 @@ def descriptive_statistics(df: pd.DataFrame) -> dict:
             "cramers_v": round(float(np.sqrt(chi / (table.values.sum() * (min(table.shape) - 1)))), 3),
         })
 
+    # Categorical frequency and mode summaries.
+    categorical_summary = []
+    for c in config.NOMINAL_FEATURES + config.BINARY_FEATURES:
+        vc = df[c].value_counts(dropna=False)
+        mode_val = vc.index[0]
+        mode_cnt = int(vc.iloc[0])
+        entry = {
+            "feature": c,
+            "kind": "binary" if c in config.BINARY_FEATURES else "nominal",
+            "n_unique": int(df[c].nunique()),
+            "mode": int(mode_val) if pd.api.types.is_integer_dtype(type(mode_val)) or isinstance(mode_val, (int, np.integer)) else str(mode_val),
+            "mode_count": mode_cnt,
+            "mode_share": round(mode_cnt / len(df), 4),
+        }
+        if c in config.BINARY_FEATURES:
+            pos_cnt = int((df[c] == 1).sum())
+            entry["positive_count"] = pos_cnt
+            entry["positive_share"] = round(pos_cnt / len(df), 4)
+        categorical_summary.append(entry)
+
     stats_out = {
         "n_rows": int(len(df)),
         "five_number_summary": {
@@ -106,6 +97,7 @@ def descriptive_statistics(df: pd.DataFrame) -> dict:
         "iqr_outliers": {c: int(outliers[c]) for c in numeric},
         "correlation_with_target": {c: float(corr_with_target[c]) for c in numeric},
         "class_means": json.loads(grouped.to_json(orient="index")),
+        "categorical_summary": categorical_summary,
         "anova_numeric_vs_target": sorted(anova, key=lambda r: -r["F"]),
         "chi2_categorical_vs_target": sorted(chi2, key=lambda r: -r["chi2"]),
         "target_counts": {k: int(v) for k, v in df[config.TARGET].value_counts().items()},
@@ -130,21 +122,21 @@ def plot_target_distribution(df: pd.DataFrame) -> None:
     sns.barplot(x=counts.index, y=counts.values, ax=axes[0],
                 palette=PALETTE, hue=counts.index, legend=False)
     for i, v in enumerate(counts.values):
-        axes[0].text(i, v + len(df) * 0.005, f"{v}\n({v/len(df):.1%})",
-                     ha="center", fontsize=9)
+        axes[0].text(i, v + 25, f"{v}\n({v/len(df):.1%})", ha="center", fontsize=9)
     axes[0].set_title("Class counts (target)")
     axes[0].set_ylabel("students")
 
     axes[1].pie(counts.values, labels=counts.index, colors=[PALETTE[c] for c in counts.index],
                 autopct="%1.1f%%", startangle=90, wedgeprops={"edgecolor": "white"})
     axes[1].set_title("Class share")
-    fig.suptitle(f"Figure 1 - Target variable ({len(counts)} classes, imbalanced)",
-                 fontsize=12)
+    fig.suptitle("Figure 1 - Target variable: three-class, imbalanced", fontsize=12)
     _save(fig, "01_target_distribution.png")
 
 
 def plot_numeric_distributions(df: pd.DataFrame) -> None:
-    cols = DIST_COLS
+    cols = ["Admission grade", "Age at enrollment",
+            "Curricular units 1st sem (approved)", "Curricular units 2nd sem (approved)",
+            "Curricular units 1st sem (grade)", "Curricular units 2nd sem (grade)"]
     fig, axes = plt.subplots(2, 3, figsize=(14, 7))
     for ax, col in zip(axes.ravel(), cols):
         sns.histplot(data=df, x=col, hue=config.TARGET, hue_order=config.TARGET_ORDER,
@@ -169,16 +161,15 @@ def plot_correlation_heatmap(df: pd.DataFrame) -> None:
     sns.heatmap(sub, mask=mask, annot=True, fmt=".2f", cmap="RdBu_r", center=0,
                 vmin=-1, vmax=1, square=True, cbar_kws={"shrink": .75},
                 annot_kws={"size": 7}, ax=ax)
-    ax.set_title(f"Figure 3 - Pearson correlation, {len(sub)} attributes most "
-                 "correlated with the target")
+    ax.set_title("Figure 3 - Pearson correlation, 13 attributes most correlated with the target")
     _save(fig, "03_correlation_heatmap.png")
 
 
 def plot_boxplots(df: pd.DataFrame) -> None:
-    cols = BOX_COLS
-    fig, axes = plt.subplots(1, len(cols), figsize=(4 * len(cols), 4.5),
-                             squeeze=False)
-    for ax, col in zip(axes.ravel(), cols):
+    cols = ["Curricular units 2nd sem (approved)", "Curricular units 2nd sem (grade)",
+            "Admission grade", "Age at enrollment"]
+    fig, axes = plt.subplots(1, 4, figsize=(16, 4.5))
+    for ax, col in zip(axes, cols):
         sns.boxplot(data=df, x=config.TARGET, y=col, order=config.TARGET_ORDER,
                     palette=PALETTE, hue=config.TARGET, legend=False, ax=ax)
         ax.set_title(col, fontsize=10)
@@ -192,10 +183,13 @@ def plot_boxplots(df: pd.DataFrame) -> None:
 
 def plot_categorical_patterns(df: pd.DataFrame) -> None:
     """Outcome composition within subgroups, using three binary/ordinal flags."""
-    specs = SUBGROUP_SPECS
-    fig, axes = plt.subplots(1, len(specs), figsize=(5 * len(specs), 4.5),
-                             squeeze=False)
-    for ax, (col, labels) in zip(axes.ravel(), specs):
+    fig, axes = plt.subplots(1, 3, figsize=(15, 4.5))
+    specs = [
+        ("Tuition fees up to date", {0: "fees in arrears", 1: "fees up to date"}),
+        ("Scholarship holder", {0: "no scholarship", 1: "scholarship"}),
+        ("Debtor", {0: "not a debtor", 1: "debtor"}),
+    ]
+    for ax, (col, labels) in zip(axes, specs):
         share = (pd.crosstab(df[col], df[config.TARGET], normalize="index")
                  .reindex(columns=config.TARGET_ORDER) * 100)
         share.index = [labels.get(i, str(i)) for i in share.index]
@@ -214,32 +208,26 @@ def plot_categorical_patterns(df: pd.DataFrame) -> None:
 
 def plot_performance_scatter(df: pd.DataFrame) -> None:
     fig, axes = plt.subplots(1, 2, figsize=(13, 5))
-    sample = df.sample(min(1500, len(df)), random_state=config.RANDOM_STATE)
-    x_col, y_col = SCATTER
-    sns.scatterplot(data=sample, x=x_col, y=y_col,
+    sns.scatterplot(data=df.sample(1500, random_state=config.RANDOM_STATE),
+                    x="Curricular units 1st sem (approved)",
+                    y="Curricular units 2nd sem (approved)",
                     hue=config.TARGET, hue_order=config.TARGET_ORDER, palette=PALETTE,
                     alpha=0.55, s=22, ax=axes[0])
-    axes[0].set_title(f"{x_col} vs {y_col} ({len(sample):,} sampled)", fontsize=10)
+    axes[0].set_title("Approved units: semester 1 vs semester 2 (1 500 sampled)")
 
-    if config.DATASET == "uci":
-        # Engagement measure: approval ratio of the second semester.
-        ratio = df.assign(
-            sem2=np.where(df["Curricular units 2nd sem (enrolled)"] > 0,
-                          df["Curricular units 2nd sem (approved)"] /
-                          df["Curricular units 2nd sem (enrolled)"].replace(0, np.nan), 0),
-        )
-        sns.kdeplot(data=ratio, x="sem2", hue=config.TARGET,
-                    hue_order=config.TARGET_ORDER, palette=PALETTE, fill=True,
-                    common_norm=False, alpha=0.35, ax=axes[1])
-        axes[1].set_title("Density of semester-2 approval ratio by outcome")
-    else:
-        sns.kdeplot(data=df, x="submit_rate", hue=config.TARGET,
-                    hue_order=config.TARGET_ORDER, palette=PALETTE, fill=True,
-                    common_norm=False, alpha=0.35, ax=axes[1])
-        axes[1].set_title("Density of assessment submission rate by outcome")
+    ratio = df.assign(
+        sem1=np.where(df["Curricular units 1st sem (enrolled)"] > 0,
+                      df["Curricular units 1st sem (approved)"] /
+                      df["Curricular units 1st sem (enrolled)"].replace(0, np.nan), 0),
+        sem2=np.where(df["Curricular units 2nd sem (enrolled)"] > 0,
+                      df["Curricular units 2nd sem (approved)"] /
+                      df["Curricular units 2nd sem (enrolled)"].replace(0, np.nan), 0),
+    )
+    sns.kdeplot(data=ratio, x="sem2", hue=config.TARGET, hue_order=config.TARGET_ORDER,
+                palette=PALETTE, fill=True, common_norm=False, alpha=0.35, ax=axes[1])
+    axes[1].set_title("Density of semester-2 approval ratio by outcome")
     axes[1].set_xlim(-0.05, 1.05)
-    fig.suptitle(f"Figure 6 - {len(config.TARGET_ORDER)} outcomes separate on "
-                 "engagement and performance", fontsize=12)
+    fig.suptitle("Figure 6 - Academic trajectory separates the three outcomes", fontsize=12)
     fig.tight_layout()
     _save(fig, "06_performance_scatter.png")
 

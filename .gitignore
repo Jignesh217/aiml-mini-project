@@ -11,19 +11,10 @@ env/
 
 # Notebook checkpoints
 .ipynb_checkpoints/
+.pytest_cache/
 
 # Large generated artefacts (recreated by `python -m run_all`; see README)
 artifacts/models/*.joblib
-
-# Raw external downloads (rebuilt by `python -m src.fetch_oulad`)
-data/external/oulad.zip
-data/external/oulad_raw/
-
-# Outputs of a STUDENT_DATASET=oulad run (the committed UCI evidence stays intact)
-data/processed/oulad/
-reports/metrics/oulad/
-reports/figures/oulad/
-artifacts/models/oulad/
 
 # Run logs
 reports/*.log

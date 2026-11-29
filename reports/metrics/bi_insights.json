@@ -1,0 +1,402 @@
+{
+  "top_dropout_courses": [
+    {
+      "Course_Name": "Biofuel Production Technologies",
+      "students": 12,
+      "dropout_rate": 0.6666666666666666,
+      "graduate_rate": 0.08333333333333333,
+      "enrolled_rate": 0.25,
+      "avg_sem2_approved": 4.0,
+      "arrears_share": 0.25,
+      "dropout_pct": 66.7,
+      "graduate_pct": 8.3,
+      "enrolled_pct": 25.0,
+      "arrears_pct": 25.0
+    },
+    {
+      "Course_Name": "Equiniculture",
+      "students": 141,
+      "dropout_rate": 0.5531914893617021,
+      "graduate_rate": 0.2978723404255319,
+      "enrolled_rate": 0.14893617021276595,
+      "avg_sem2_approved": 3.11,
+      "arrears_share": 0.19148936170212766,
+      "dropout_pct": 55.3,
+      "graduate_pct": 29.8,
+      "enrolled_pct": 14.9,
+      "arrears_pct": 19.1
+    },
+    {
+      "Course_Name": "Informatics Engineering",
+      "students": 170,
+      "dropout_rate": 0.5411764705882353,
+      "graduate_rate": 0.08235294117647059,
+      "enrolled_rate": 0.3764705882352941,
+      "avg_sem2_approved": 2.16,
+      "arrears_share": 0.16470588235294117,
+      "dropout_pct": 54.1,
+      "graduate_pct": 8.2,
+      "enrolled_pct": 37.6,
+      "arrears_pct": 16.5
+    },
+    {
+      "Course_Name": "Management (evening)",
+      "students": 268,
+      "dropout_rate": 0.5074626865671642,
+      "graduate_rate": 0.291044776119403,
+      "enrolled_rate": 0.20149253731343283,
+      "avg_sem2_approved": 3.72,
+      "arrears_share": 0.17537313432835822,
+      "dropout_pct": 50.7,
+      "graduate_pct": 29.1,
+      "enrolled_pct": 20.1,
+      "arrears_pct": 17.5
+    },
+    {
+      "Course_Name": "Basic Education",
+      "students": 192,
+      "dropout_rate": 0.4427083333333333,
+      "graduate_rate": 0.296875,
+      "enrolled_rate": 0.2604166666666667,
+      "avg_sem2_approved": 4.61,
+      "arrears_share": 0.11979166666666667,
+      "dropout_pct": 44.3,
+      "graduate_pct": 29.7,
+      "enrolled_pct": 26.0,
+      "arrears_pct": 12.0
+    }
+  ],
+  "lowest_dropout_courses": [
+    {
+      "Course_Name": "Journalism & Communication",
+      "students": 331,
+      "dropout_rate": 0.30513595166163143,
+      "graduate_rate": 0.5921450151057401,
+      "enrolled_rate": 0.1027190332326284,
+      "avg_sem2_approved": 4.55,
+      "arrears_share": 0.13897280966767372,
+      "dropout_pct": 30.5,
+      "graduate_pct": 59.2,
+      "enrolled_pct": 10.3,
+      "arrears_pct": 13.9
+    },
+    {
+      "Course_Name": "Veterinary Nursing",
+      "students": 337,
+      "dropout_rate": 0.26706231454005935,
+      "graduate_rate": 0.5103857566765578,
+      "enrolled_rate": 0.22255192878338279,
+      "avg_sem2_approved": 4.03,
+      "arrears_share": 0.12759643916913946,
+      "dropout_pct": 26.7,
+      "graduate_pct": 51.0,
+      "enrolled_pct": 22.3,
+      "arrears_pct": 12.8
+    },
+    {
+      "Course_Name": "Communication Design",
+      "students": 226,
+      "dropout_rate": 0.22566371681415928,
+      "graduate_rate": 0.588495575221239,
+      "enrolled_rate": 0.18584070796460178,
+      "avg_sem2_approved": 5.26,
+      "arrears_share": 0.09292035398230089,
+      "dropout_pct": 22.6,
+      "graduate_pct": 58.8,
+      "enrolled_pct": 18.6,
+      "arrears_pct": 9.3
+    },
+    {
+      "Course_Name": "Social Service",
+      "students": 355,
+      "dropout_rate": 0.18309859154929578,
+      "graduate_rate": 0.6985915492957746,
+      "enrolled_rate": 0.11830985915492957,
+      "avg_sem2_approved": 4.92,
+      "arrears_share": 0.07605633802816901,
+      "dropout_pct": 18.3,
+      "graduate_pct": 69.9,
+      "enrolled_pct": 11.8,
+      "arrears_pct": 7.6
+    },
+    {
+      "Course_Name": "Nursing",
+      "students": 766,
+      "dropout_rate": 0.15404699738903394,
+      "graduate_rate": 0.7154046997389034,
+      "enrolled_rate": 0.13054830287206268,
+      "avg_sem2_approved": 6.5,
+      "arrears_share": 0.0391644908616188,
+      "dropout_pct": 15.4,
+      "graduate_pct": 71.5,
+      "enrolled_pct": 13.1,
+      "arrears_pct": 3.9
+    }
+  ],
+  "sem1_tuition_funnel": [
+    {
+      "Sem1_Approved_Tier": "0 units",
+      "Tuition_Status": "In arrears",
+      "students": 211,
+      "dropout_pct": 96.2,
+      "enrolled_pct": 2.4,
+      "graduate_pct": 1.4,
+      "avg_sem2_approved": 0.03
+    },
+    {
+      "Sem1_Approved_Tier": "0 units",
+      "Tuition_Status": "Up to date",
+      "students": 507,
+      "dropout_pct": 72.4,
+      "enrolled_pct": 13.0,
+      "graduate_pct": 14.6,
+      "avg_sem2_approved": 0.14
+    },
+    {
+      "Sem1_Approved_Tier": "1-3 units",
+      "Tuition_Status": "In arrears",
+      "students": 118,
+      "dropout_pct": 97.5,
+      "enrolled_pct": 2.5,
+      "graduate_pct": 0.0,
+      "avg_sem2_approved": 1.57
+    },
+    {
+      "Sem1_Approved_Tier": "1-3 units",
+      "Tuition_Status": "Up to date",
+      "students": 438,
+      "dropout_pct": 52.3,
+      "enrolled_pct": 37.7,
+      "graduate_pct": 10.0,
+      "avg_sem2_approved": 2.35
+    },
+    {
+      "Sem1_Approved_Tier": "4-5 units",
+      "Tuition_Status": "In arrears",
+      "students": 118,
+      "dropout_pct": 79.7,
+      "enrolled_pct": 16.1,
+      "graduate_pct": 4.2,
+      "avg_sem2_approved": 3.49
+    },
+    {
+      "Sem1_Approved_Tier": "4-5 units",
+      "Tuition_Status": "Up to date",
+      "students": 1038,
+      "dropout_pct": 20.1,
+      "enrolled_pct": 30.7,
+      "graduate_pct": 49.1,
+      "avg_sem2_approved": 4.37
+    },
+    {
+      "Sem1_Approved_Tier": "6+ units",
+      "Tuition_Status": "In arrears",
+      "students": 81,
+      "dropout_pct": 55.6,
+      "enrolled_pct": 18.5,
+      "graduate_pct": 25.9,
+      "avg_sem2_approved": 5.89
+    },
+    {
+      "Sem1_Approved_Tier": "6+ units",
+      "Tuition_Status": "Up to date",
+      "students": 1913,
+      "dropout_pct": 8.3,
+      "enrolled_pct": 10.6,
+      "graduate_pct": 81.1,
+      "avg_sem2_approved": 6.74
+    }
+  ],
+  "age_attendance_scholarship": [
+    {
+      "Age_Band": "21-25",
+      "Attendance_Mode": "Daytime",
+      "Scholarship_Status": "No scholarship",
+      "students": 600,
+      "dropout_pct": 41.0,
+      "graduate_pct": 34.2
+    },
+    {
+      "Age_Band": "21-25",
+      "Attendance_Mode": "Daytime",
+      "Scholarship_Status": "Scholarship",
+      "students": 155,
+      "dropout_pct": 14.8,
+      "graduate_pct": 73.5
+    },
+    {
+      "Age_Band": "21-25",
+      "Attendance_Mode": "Evening",
+      "Scholarship_Status": "No scholarship",
+      "students": 60,
+      "dropout_pct": 43.3,
+      "graduate_pct": 35.0
+    },
+    {
+      "Age_Band": "21-25",
+      "Attendance_Mode": "Evening",
+      "Scholarship_Status": "Scholarship",
+      "students": 13,
+      "dropout_pct": 0.0,
+      "graduate_pct": 84.6
+    },
+    {
+      "Age_Band": "26-35",
+      "Attendance_Mode": "Daytime",
+      "Scholarship_Status": "No scholarship",
+      "students": 409,
+      "dropout_pct": 65.3,
+      "graduate_pct": 21.0
+    },
+    {
+      "Age_Band": "26-35",
+      "Attendance_Mode": "Daytime",
+      "Scholarship_Status": "Scholarship",
+      "students": 35,
+      "dropout_pct": 37.1,
+      "graduate_pct": 45.7
+    },
+    {
+      "Age_Band": "26-35",
+      "Attendance_Mode": "Evening",
+      "Scholarship_Status": "No scholarship",
+      "students": 183,
+      "dropout_pct": 50.8,
+      "graduate_pct": 35.0
+    },
+    {
+      "Age_Band": "26-35",
+      "Attendance_Mode": "Evening",
+      "Scholarship_Status": "Scholarship",
+      "students": 26,
+      "dropout_pct": 11.5,
+      "graduate_pct": 65.4
+    },
+    {
+      "Age_Band": "36+",
+      "Attendance_Mode": "Daytime",
+      "Scholarship_Status": "No scholarship",
+      "students": 193,
+      "dropout_pct": 62.2,
+      "graduate_pct": 26.9
+    },
+    {
+      "Age_Band": "36+",
+      "Attendance_Mode": "Daytime",
+      "Scholarship_Status": "Scholarship",
+      "students": 20,
+      "dropout_pct": 40.0,
+      "graduate_pct": 55.0
+    },
+    {
+      "Age_Band": "36+",
+      "Attendance_Mode": "Evening",
+      "Scholarship_Status": "No scholarship",
+      "students": 158,
+      "dropout_pct": 48.7,
+      "graduate_pct": 37.3
+    },
+    {
+      "Age_Band": "36+",
+      "Attendance_Mode": "Evening",
+      "Scholarship_Status": "Scholarship",
+      "students": 21,
+      "dropout_pct": 14.3,
+      "graduate_pct": 71.4
+    },
+    {
+      "Age_Band": "<=20",
+      "Attendance_Mode": "Daytime",
+      "Scholarship_Status": "No scholarship",
+      "students": 1704,
+      "dropout_pct": 26.6,
+      "graduate_pct": 51.4
+    },
+    {
+      "Age_Band": "<=20",
+      "Attendance_Mode": "Daytime",
+      "Scholarship_Status": "Scholarship",
+      "students": 825,
+      "dropout_pct": 10.1,
+      "graduate_pct": 78.5
+    },
+    {
+      "Age_Band": "<=20",
+      "Attendance_Mode": "Evening",
+      "Scholarship_Status": "No scholarship",
+      "students": 18,
+      "dropout_pct": 22.2,
+      "graduate_pct": 61.1
+    },
+    {
+      "Age_Band": "<=20",
+      "Attendance_Mode": "Evening",
+      "Scholarship_Status": "Scholarship",
+      "students": 4,
+      "dropout_pct": 25.0,
+      "graduate_pct": 75.0
+    }
+  ],
+  "macro_cohort_range": [
+    {
+      "Unemployment rate": 7.6,
+      "GDP": 0.32,
+      "students": 571,
+      "dropout_pct": 35.4
+    },
+    {
+      "Unemployment rate": 8.9,
+      "GDP": 3.51,
+      "students": 368,
+      "dropout_pct": 27.7
+    },
+    {
+      "Unemployment rate": 9.4,
+      "GDP": -3.12,
+      "students": 533,
+      "dropout_pct": 32.6
+    },
+    {
+      "Unemployment rate": 10.8,
+      "GDP": 1.74,
+      "students": 525,
+      "dropout_pct": 34.7
+    },
+    {
+      "Unemployment rate": 11.1,
+      "GDP": 2.02,
+      "students": 414,
+      "dropout_pct": 28.3
+    },
+    {
+      "Unemployment rate": 12.4,
+      "GDP": 1.79,
+      "students": 445,
+      "dropout_pct": 24.0
+    },
+    {
+      "Unemployment rate": 12.7,
+      "GDP": -1.7,
+      "students": 419,
+      "dropout_pct": 33.7
+    },
+    {
+      "Unemployment rate": 13.9,
+      "GDP": 0.79,
+      "students": 390,
+      "dropout_pct": 30.3
+    },
+    {
+      "Unemployment rate": 15.5,
+      "GDP": -4.06,
+      "students": 397,
+      "dropout_pct": 35.0
+    },
+    {
+      "Unemployment rate": 16.2,
+      "GDP": -0.92,
+      "students": 362,
+      "dropout_pct": 38.4
+    }
+  ]
+}

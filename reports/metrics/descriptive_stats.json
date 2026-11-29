@@ -322,6 +322,160 @@
       "GDP": 0.08
     }
   },
+  "categorical_summary": [
+    {
+      "feature": "Marital status",
+      "kind": "nominal",
+      "n_unique": 6,
+      "mode": 1,
+      "mode_count": 3919,
+      "mode_share": 0.8858
+    },
+    {
+      "feature": "Application mode",
+      "kind": "nominal",
+      "n_unique": 18,
+      "mode": 1,
+      "mode_count": 1708,
+      "mode_share": 0.3861
+    },
+    {
+      "feature": "Course",
+      "kind": "nominal",
+      "n_unique": 17,
+      "mode": 9500,
+      "mode_count": 766,
+      "mode_share": 0.1731
+    },
+    {
+      "feature": "Previous qualification",
+      "kind": "nominal",
+      "n_unique": 17,
+      "mode": 1,
+      "mode_count": 3717,
+      "mode_share": 0.8402
+    },
+    {
+      "feature": "Nacionality",
+      "kind": "nominal",
+      "n_unique": 21,
+      "mode": 1,
+      "mode_count": 4314,
+      "mode_share": 0.9751
+    },
+    {
+      "feature": "Mother's qualification",
+      "kind": "nominal",
+      "n_unique": 29,
+      "mode": 1,
+      "mode_count": 1069,
+      "mode_share": 0.2416
+    },
+    {
+      "feature": "Father's qualification",
+      "kind": "nominal",
+      "n_unique": 34,
+      "mode": 37,
+      "mode_count": 1209,
+      "mode_share": 0.2733
+    },
+    {
+      "feature": "Mother's occupation",
+      "kind": "nominal",
+      "n_unique": 32,
+      "mode": 9,
+      "mode_count": 1577,
+      "mode_share": 0.3565
+    },
+    {
+      "feature": "Father's occupation",
+      "kind": "nominal",
+      "n_unique": 46,
+      "mode": 9,
+      "mode_count": 1010,
+      "mode_share": 0.2283
+    },
+    {
+      "feature": "Daytime/evening attendance",
+      "kind": "binary",
+      "n_unique": 2,
+      "mode": 1,
+      "mode_count": 3941,
+      "mode_share": 0.8908,
+      "positive_count": 3941,
+      "positive_share": 0.8908
+    },
+    {
+      "feature": "Displaced",
+      "kind": "binary",
+      "n_unique": 2,
+      "mode": 1,
+      "mode_count": 2426,
+      "mode_share": 0.5484,
+      "positive_count": 2426,
+      "positive_share": 0.5484
+    },
+    {
+      "feature": "Educational special needs",
+      "kind": "binary",
+      "n_unique": 2,
+      "mode": 0,
+      "mode_count": 4373,
+      "mode_share": 0.9885,
+      "positive_count": 51,
+      "positive_share": 0.0115
+    },
+    {
+      "feature": "Debtor",
+      "kind": "binary",
+      "n_unique": 2,
+      "mode": 0,
+      "mode_count": 3921,
+      "mode_share": 0.8863,
+      "positive_count": 503,
+      "positive_share": 0.1137
+    },
+    {
+      "feature": "Tuition fees up to date",
+      "kind": "binary",
+      "n_unique": 2,
+      "mode": 1,
+      "mode_count": 3896,
+      "mode_share": 0.8807,
+      "positive_count": 3896,
+      "positive_share": 0.8807
+    },
+    {
+      "feature": "Gender",
+      "kind": "binary",
+      "n_unique": 2,
+      "mode": 0,
+      "mode_count": 2868,
+      "mode_share": 0.6483,
+      "positive_count": 1556,
+      "positive_share": 0.3517
+    },
+    {
+      "feature": "Scholarship holder",
+      "kind": "binary",
+      "n_unique": 2,
+      "mode": 0,
+      "mode_count": 3325,
+      "mode_share": 0.7516,
+      "positive_count": 1099,
+      "positive_share": 0.2484
+    },
+    {
+      "feature": "International",
+      "kind": "binary",
+      "n_unique": 2,
+      "mode": 0,
+      "mode_count": 4314,
+      "mode_share": 0.9751,
+      "positive_count": 110,
+      "positive_share": 0.0249
+    }
+  ],
   "anova_numeric_vs_target": [
     {
       "feature": "Curricular units 2nd sem (approved)",
@@ -341,82 +495,82 @@
     {
       "feature": "Curricular units 1st sem (grade)",
       "F": 713.52,
-      "p_value": 2.803051698793161e-269
+      "p_value": 2.8030516987953915e-269
     },
     {
       "feature": "Age at enrollment",
       "F": 154.71,
-      "p_value": 1.1388486331295202e-65
+      "p_value": 1.1388486331297144e-65
     },
     {
       "feature": "Curricular units 2nd sem (evaluations)",
       "F": 87.8,
-      "p_value": 4.0391368803741716e-38
+      "p_value": 4.039136880375262e-38
     },
     {
       "feature": "Curricular units 2nd sem (enrolled)",
       "F": 75.59,
-      "p_value": 5.244429976529104e-33
+      "p_value": 5.244429976528433e-33
     },
     {
       "feature": "Curricular units 1st sem (enrolled)",
       "F": 59.47,
-      "p_value": 3.272852432852832e-26
+      "p_value": 3.272852432852972e-26
     },
     {
       "feature": "Curricular units 1st sem (evaluations)",
       "F": 37.53,
-      "p_value": 6.897115261228785e-17
+      "p_value": 6.897115261229079e-17
     },
     {
       "feature": "Admission grade",
       "F": 35.65,
-      "p_value": 4.3804661133782295e-16
+      "p_value": 4.3804661133782606e-16
     },
     {
       "feature": "Previous qualification (grade)",
       "F": 27.73,
-      "p_value": 1.0777825583157436e-12
+      "p_value": 1.0777825583157704e-12
     },
     {
       "feature": "Curricular units 2nd sem (without evaluations)",
       "F": 20.19,
-      "p_value": 1.876374897333386e-09
+      "p_value": 1.876374897333266e-09
     },
     {
       "feature": "Application order",
       "F": 19.73,
-      "p_value": 2.9552927211028433e-09
+      "p_value": 2.9552927211029694e-09
     },
     {
       "feature": "Curricular units 1st sem (without evaluations)",
       "F": 11.44,
-      "p_value": 1.1108148949377591e-05
+      "p_value": 1.1108148949377767e-05
     },
     {
       "feature": "Curricular units 2nd sem (credited)",
       "F": 9.97,
-      "p_value": 4.762727668549219e-05
+      "p_value": 4.7627276685492954e-05
     },
     {
       "feature": "Curricular units 1st sem (credited)",
       "F": 7.98,
-      "p_value": 0.0003474157902376131
+      "p_value": 0.00034741579023760507
     },
     {
       "feature": "Unemployment rate",
       "F": 5.92,
-      "p_value": 0.002699757038008645
+      "p_value": 0.0026997570380085946
     },
     {
       "feature": "GDP",
       "F": 4.8,
-      "p_value": 0.008280870491684099
+      "p_value": 0.008280870491684142
     },
     {
       "feature": "Inflation rate",
       "F": 1.74,
-      "p_value": 0.17529171243933284
+      "p_value": 0.17529171243933145
     }
   ],
   "chi2_categorical_vs_target": [

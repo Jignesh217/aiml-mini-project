@@ -1,0 +1,17 @@
+Age_Band,Attendance_Mode,Scholarship_Status,students,dropout_pct,graduate_pct
+21-25,Daytime,No scholarship,600,41.0,34.2
+21-25,Daytime,Scholarship,155,14.8,73.5
+21-25,Evening,No scholarship,60,43.3,35.0
+21-25,Evening,Scholarship,13,0.0,84.6
+26-35,Daytime,No scholarship,409,65.3,21.0
+26-35,Daytime,Scholarship,35,37.1,45.7
+26-35,Evening,No scholarship,183,50.8,35.0
+26-35,Evening,Scholarship,26,11.5,65.4
+36+,Daytime,No scholarship,193,62.2,26.9
+36+,Daytime,Scholarship,20,40.0,55.0
+36+,Evening,No scholarship,158,48.7,37.3
+36+,Evening,Scholarship,21,14.3,71.4
+<=20,Daytime,No scholarship,1704,26.6,51.4
+<=20,Daytime,Scholarship,825,10.1,78.5
+<=20,Evening,No scholarship,18,22.2,61.1
+<=20,Evening,Scholarship,4,25.0,75.0

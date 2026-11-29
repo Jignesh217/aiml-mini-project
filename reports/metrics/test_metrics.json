@@ -9,242 +9,386 @@
       "Graduate": 442
     }
   },
-  "primary_accuracy": 0.7616,
-  "primary_macro_f1": 0.7095,
+  "primary_accuracy": 0.7638,
+  "primary_macro_f1": 0.7102,
   "confusion": {
     "matrix": [
       [
-        204,
-        46,
+        205,
+        45,
         34
       ],
       [
-        29,
-        85,
-        45
+        33,
+        84,
+        42
       ],
       [
-        11,
-        46,
-        385
+        12,
+        43,
+        387
       ]
     ],
     "per_class": {
       "Dropout": {
         "support": 284,
-        "precision": 0.8361,
-        "recall": 0.7183,
-        "f1": 0.7727
+        "precision": 0.82,
+        "recall": 0.7218,
+        "f1": 0.7678
       },
       "Enrolled": {
         "support": 159,
-        "precision": 0.4802,
-        "recall": 0.5346,
-        "f1": 0.506
+        "precision": 0.4884,
+        "recall": 0.5283,
+        "f1": 0.5076
       },
       "Graduate": {
         "support": 442,
-        "precision": 0.8297,
-        "recall": 0.871,
-        "f1": 0.8499
+        "precision": 0.8359,
+        "recall": 0.8756,
+        "f1": 0.8552
       }
     },
     "report": {
       "Dropout": {
-        "precision": 0.8360655737704918,
-        "recall": 0.7183098591549296,
-        "f1-score": 0.7727272727272727,
+        "precision": 0.82,
+        "recall": 0.721830985915493,
+        "f1-score": 0.7677902621722846,
         "support": 284.0
       },
       "Enrolled": {
-        "precision": 0.480225988700565,
-        "recall": 0.5345911949685535,
-        "f1-score": 0.5059523809523809,
+        "precision": 0.4883720930232558,
+        "recall": 0.5283018867924528,
+        "f1-score": 0.5075528700906344,
         "support": 159.0
       },
       "Graduate": {
-        "precision": 0.8297413793103449,
-        "recall": 0.8710407239819005,
-        "f1-score": 0.8498896247240618,
+        "precision": 0.8358531317494601,
+        "recall": 0.8755656108597285,
+        "f1-score": 0.8552486187845304,
         "support": 442.0
       },
-      "accuracy": 0.7615819209039548,
+      "accuracy": 0.7638418079096045,
       "macro avg": {
-        "precision": 0.7153443139271339,
-        "recall": 0.7079805927017945,
-        "f1-score": 0.7095230928012385,
+        "precision": 0.7147417415909052,
+        "recall": 0.7085661611892248,
+        "f1-score": 0.7101972503491498,
         "support": 885.0
       },
       "weighted avg": {
-        "precision": 0.7689765478072113,
-        "recall": 0.7615819209039548,
-        "f1-score": 0.7633358058237394,
+        "precision": 0.7683370022869593,
+        "recall": 0.7638418079096045,
+        "f1-score": 0.7647155144679121,
         "support": 885.0
       }
     }
   },
+  "error_analysis": {
+    "total_test": 885,
+    "total_errors": 209,
+    "error_rate": 0.2362,
+    "mean_conf_correct": 0.7393,
+    "mean_conf_error": 0.5491,
+    "confusion_pairs": [
+      {
+        "actual": "Dropout",
+        "predicted": "Dropout",
+        "is_error": false,
+        "count": 205,
+        "mean_confidence": 0.7847,
+        "feature_means": {
+          "Curricular units 2nd sem (approved)": 0.985,
+          "Curricular units 2nd sem (grade)": 4.03,
+          "Curricular units 1st sem (approved)": 1.683,
+          "Tuition fees up to date": 0.576,
+          "Age at enrollment": 27.478,
+          "Admission grade": 124.784
+        }
+      },
+      {
+        "actual": "Dropout",
+        "predicted": "Enrolled",
+        "is_error": true,
+        "count": 45,
+        "mean_confidence": 0.5053,
+        "feature_means": {
+          "Curricular units 2nd sem (approved)": 3.689,
+          "Curricular units 2nd sem (grade)": 11.661,
+          "Curricular units 1st sem (approved)": 3.889,
+          "Tuition fees up to date": 0.933,
+          "Age at enrollment": 21.489,
+          "Admission grade": 123.776
+        }
+      },
+      {
+        "actual": "Dropout",
+        "predicted": "Graduate",
+        "is_error": true,
+        "count": 34,
+        "mean_confidence": 0.6125,
+        "feature_means": {
+          "Curricular units 2nd sem (approved)": 5.412,
+          "Curricular units 2nd sem (grade)": 11.523,
+          "Curricular units 1st sem (approved)": 5.559,
+          "Tuition fees up to date": 0.912,
+          "Age at enrollment": 23.706,
+          "Admission grade": 132.532
+        }
+      },
+      {
+        "actual": "Enrolled",
+        "predicted": "Dropout",
+        "is_error": true,
+        "count": 33,
+        "mean_confidence": 0.5947,
+        "feature_means": {
+          "Curricular units 2nd sem (approved)": 1.697,
+          "Curricular units 2nd sem (grade)": 7.507,
+          "Curricular units 1st sem (approved)": 2.576,
+          "Tuition fees up to date": 0.879,
+          "Age at enrollment": 23.152,
+          "Admission grade": 125.161
+        }
+      },
+      {
+        "actual": "Enrolled",
+        "predicted": "Enrolled",
+        "is_error": false,
+        "count": 84,
+        "mean_confidence": 0.5375,
+        "feature_means": {
+          "Curricular units 2nd sem (approved)": 3.833,
+          "Curricular units 2nd sem (grade)": 12.087,
+          "Curricular units 1st sem (approved)": 4.095,
+          "Tuition fees up to date": 0.976,
+          "Age at enrollment": 22.214,
+          "Admission grade": 125.61
+        }
+      },
+      {
+        "actual": "Enrolled",
+        "predicted": "Graduate",
+        "is_error": true,
+        "count": 42,
+        "mean_confidence": 0.5918,
+        "feature_means": {
+          "Curricular units 2nd sem (approved)": 5.667,
+          "Curricular units 2nd sem (grade)": 11.587,
+          "Curricular units 1st sem (approved)": 5.476,
+          "Tuition fees up to date": 0.952,
+          "Age at enrollment": 21.643,
+          "Admission grade": 126.298
+        }
+      },
+      {
+        "actual": "Graduate",
+        "predicted": "Dropout",
+        "is_error": true,
+        "count": 12,
+        "mean_confidence": 0.4584,
+        "feature_means": {
+          "Curricular units 2nd sem (approved)": 2.333,
+          "Curricular units 2nd sem (grade)": 6.099,
+          "Curricular units 1st sem (approved)": 3.167,
+          "Tuition fees up to date": 0.833,
+          "Age at enrollment": 23.083,
+          "Admission grade": 123.442
+        }
+      },
+      {
+        "actual": "Graduate",
+        "predicted": "Enrolled",
+        "is_error": true,
+        "count": 43,
+        "mean_confidence": 0.4935,
+        "feature_means": {
+          "Curricular units 2nd sem (approved)": 4.442,
+          "Curricular units 2nd sem (grade)": 12.08,
+          "Curricular units 1st sem (approved)": 4.837,
+          "Tuition fees up to date": 0.977,
+          "Age at enrollment": 20.953,
+          "Admission grade": 125.405
+        }
+      },
+      {
+        "actual": "Graduate",
+        "predicted": "Graduate",
+        "is_error": false,
+        "count": 387,
+        "mean_confidence": 0.7591,
+        "feature_means": {
+          "Curricular units 2nd sem (approved)": 6.579,
+          "Curricular units 2nd sem (grade)": 13.074,
+          "Curricular units 1st sem (approved)": 6.638,
+          "Tuition fees up to date": 0.987,
+          "Age at enrollment": 22.021,
+          "Admission grade": 129.762
+        }
+      }
+    ]
+  },
   "feature_importance": [
     {
       "feature": "Curricular units 2nd sem (approved)",
-      "importance": 0.2422,
-      "std": 0.0101
+      "importance": 0.2026,
+      "std": 0.009
     },
     {
       "feature": "Curricular units 1st sem (approved)",
-      "importance": 0.0807,
-      "std": 0.0145
+      "importance": 0.0778,
+      "std": 0.01
     },
     {
       "feature": "Curricular units 2nd sem (enrolled)",
-      "importance": 0.0423,
-      "std": 0.0087
+      "importance": 0.0192,
+      "std": 0.0082
     },
     {
       "feature": "Tuition fees up to date",
-      "importance": 0.0298,
-      "std": 0.0019
-    },
-    {
-      "feature": "Curricular units 1st sem (enrolled)",
-      "importance": 0.0182,
-      "std": 0.0051
-    },
-    {
-      "feature": "Age at enrollment",
-      "importance": 0.0115,
-      "std": 0.0056
-    },
-    {
-      "feature": "Father's occupation",
-      "importance": 0.0059,
-      "std": 0.0023
-    },
-    {
-      "feature": "Curricular units 2nd sem (evaluations)",
-      "importance": 0.005,
-      "std": 0.0038
+      "importance": 0.0185,
+      "std": 0.0041
     },
     {
       "feature": "Curricular units 2nd sem (grade)",
-      "importance": 0.005,
-      "std": 0.0059
+      "importance": 0.0161,
+      "std": 0.0098
     },
     {
-      "feature": "GDP",
-      "importance": 0.0043,
-      "std": 0.0043
+      "feature": "Curricular units 1st sem (enrolled)",
+      "importance": 0.0102,
+      "std": 0.004
     },
     {
-      "feature": "Admission grade",
-      "importance": 0.0038,
-      "std": 0.003
+      "feature": "Curricular units 2nd sem (evaluations)",
+      "importance": 0.0058,
+      "std": 0.0042
     },
     {
-      "feature": "Mother's qualification",
-      "importance": 0.0031,
-      "std": 0.0022
-    },
-    {
-      "feature": "Unemployment rate",
-      "importance": 0.0029,
-      "std": 0.0034
-    },
-    {
-      "feature": "Father's qualification",
-      "importance": 0.0029,
+      "feature": "Scholarship holder",
+      "importance": 0.0049,
       "std": 0.0015
     },
     {
+      "feature": "Age at enrollment",
+      "importance": 0.0035,
+      "std": 0.004
+    },
+    {
+      "feature": "Marital status",
+      "importance": 0.0024,
+      "std": 0.0017
+    },
+    {
+      "feature": "Debtor",
+      "importance": 0.0008,
+      "std": 0.0027
+    },
+    {
+      "feature": "Curricular units 1st sem (credited)",
+      "importance": 0.0005,
+      "std": 0.0006
+    },
+    {
+      "feature": "International",
+      "importance": 0.0002,
+      "std": 0.0004
+    },
+    {
       "feature": "Curricular units 1st sem (without evaluations)",
-      "importance": 0.002,
+      "importance": 0.0,
+      "std": 0.0001
+    },
+    {
+      "feature": "Educational special needs",
+      "importance": 0.0,
       "std": 0.0
     }
   ],
   "paired_t_tests": [
     {
       "comparison": "Random Forest vs Logistic Regression",
-      "mean_diff": -0.003,
-      "t_stat": -0.395,
-      "p_value": 0.7128,
+      "mean_diff": -0.0011,
+      "t_stat": -0.213,
+      "p_value": 0.8419,
       "significant_at_0.05": false
     },
     {
       "comparison": "Random Forest vs k-NN",
-      "mean_diff": 0.0595,
-      "t_stat": 8.306,
-      "p_value": 0.0011,
+      "mean_diff": 0.0553,
+      "t_stat": 7.02,
+      "p_value": 0.0022,
       "significant_at_0.05": true
     },
     {
       "comparison": "Random Forest vs SVM (RBF)",
-      "mean_diff": -0.001,
-      "t_stat": -0.241,
-      "p_value": 0.8211,
+      "mean_diff": -0.0003,
+      "t_stat": -0.066,
+      "p_value": 0.9502,
       "significant_at_0.05": false
     },
     {
       "comparison": "Random Forest vs Gradient Boosting",
-      "mean_diff": 0.003,
-      "t_stat": 0.64,
-      "p_value": 0.557,
+      "mean_diff": 0.0026,
+      "t_stat": 0.91,
+      "p_value": 0.4145,
       "significant_at_0.05": false
     }
   ],
   "comparison": [
     {
       "model": "random_forest",
-      "accuracy": 0.7616,
-      "balanced_accuracy": 0.708,
-      "f1_macro": 0.7095,
-      "f1_weighted": 0.7633,
-      "roc_auc_ovr": 0.9045,
-      "mcc": 0.6131,
-      "kappa": 0.6115,
-      "inference_ms_per_row": 0.2153
+      "accuracy": 0.7638,
+      "balanced_accuracy": 0.7086,
+      "f1_macro": 0.7102,
+      "f1_weighted": 0.7647,
+      "roc_auc_ovr": 0.9082,
+      "mcc": 0.616,
+      "kappa": 0.6148,
+      "inference_ms_per_row": 0.1862
     },
     {
       "model": "svm_rbf",
       "accuracy": 0.7424,
-      "balanced_accuracy": 0.7173,
-      "f1_macro": 0.705,
-      "f1_weighted": 0.7558,
-      "roc_auc_ovr": 0.9038,
-      "mcc": 0.6017,
-      "kappa": 0.5947,
-      "inference_ms_per_row": 0.1766
+      "balanced_accuracy": 0.7164,
+      "f1_macro": 0.7049,
+      "f1_weighted": 0.7551,
+      "roc_auc_ovr": 0.9044,
+      "mcc": 0.6003,
+      "kappa": 0.5939,
+      "inference_ms_per_row": 0.1699
+    },
+    {
+      "model": "logistic_regression",
+      "accuracy": 0.7345,
+      "balanced_accuracy": 0.7085,
+      "f1_macro": 0.6962,
+      "f1_weighted": 0.7469,
+      "roc_auc_ovr": 0.9046,
+      "mcc": 0.588,
+      "kappa": 0.582,
+      "inference_ms_per_row": 0.0134
     },
     {
       "model": "gradient_boosting",
       "accuracy": 0.7627,
       "balanced_accuracy": 0.6893,
-      "f1_macro": 0.6953,
-      "f1_weighted": 0.7564,
-      "roc_auc_ovr": 0.9031,
-      "mcc": 0.6084,
-      "kappa": 0.6066,
-      "inference_ms_per_row": 0.0847
-    },
-    {
-      "model": "logistic_regression",
-      "accuracy": 0.7322,
-      "balanced_accuracy": 0.7057,
-      "f1_macro": 0.6939,
-      "f1_weighted": 0.7448,
-      "roc_auc_ovr": 0.9045,
-      "mcc": 0.5843,
-      "kappa": 0.5783,
-      "inference_ms_per_row": 0.0317
+      "f1_macro": 0.6957,
+      "f1_weighted": 0.756,
+      "roc_auc_ovr": 0.9025,
+      "mcc": 0.6081,
+      "kappa": 0.6062,
+      "inference_ms_per_row": 0.0226
     },
     {
       "model": "knn",
-      "accuracy": 0.7311,
-      "balanced_accuracy": 0.637,
-      "f1_macro": 0.6433,
-      "f1_weighted": 0.7143,
-      "roc_auc_ovr": 0.853,
-      "mcc": 0.5509,
-      "kappa": 0.5443,
-      "inference_ms_per_row": 0.6655
+      "accuracy": 0.7435,
+      "balanced_accuracy": 0.6515,
+      "f1_macro": 0.6602,
+      "f1_weighted": 0.727,
+      "roc_auc_ovr": 0.8531,
+      "mcc": 0.572,
+      "kappa": 0.5647,
+      "inference_ms_per_row": 0.2068
     },
     {
       "model": "dummy_most_frequent",
@@ -255,7 +399,7 @@
       "roc_auc_ovr": 0.5,
       "mcc": 0.0,
       "kappa": 0.0,
-      "inference_ms_per_row": 0.1157
+      "inference_ms_per_row": 0.1016
     }
   ]
 }

@@ -1,10 +1,17 @@
 # Predicting Student Dropout and Academic Success
 ### A complete machine-learning workflow: data → statistics → preprocessing → cross-validation → tuning → evaluation → deployment
 
-**Dataset:** UCI ML Repository #697 — *Predict Students' Dropout and Academic Success* (Realinho, Martins, Machado & Baptista, 2021)
-**Task:** 3-class supervised classification (`Dropout` / `Enrolled` / `Graduate`)
-**Primary algorithm:** Random Forest (allocated model); five alternative learners used for the comparative analysis
-**Reproducibility:** one seed (`RANDOM_STATE = 42`) controls the split, the CV shuffling and every estimator
+| Submission Metadata | Details |
+|---|---|
+| **Institution** | MIT Academy of Engineering — Third Year B.Tech (Semester V AI/ML Practical) |
+| **Student Name** | `[STUDENT NAME]` |
+| **Seat Number** | `[SEAT NUMBER]` |
+| **PRN** | `[PRN]` |
+| **GitHub Repository** | https://github.com/Jignesh217/aiml-mini-project |
+| **Dataset** | UCI ML Repository #697 — *Predict Students' Dropout and Academic Success* (Realinho, Martins, Machado & Baptista, 2021) |
+| **Task** | 3-class supervised classification (`Dropout` / `Enrolled` / `Graduate`) |
+| **Primary Algorithm** | Random Forest (`config.PRIMARY_MODEL = "random_forest"`); five comparators evaluated |
+| **Reproducibility** | `RANDOM_STATE = 42` controls the split, CV shuffling, search, and estimators |
 
 ---
 
@@ -23,29 +30,34 @@ one stage of that lifecycle:
 
 | Stage | Activity | Artefact |
 |---|---|---|
-| A | Data collection & attribute description | `data/raw/data.csv`, `reports/metrics/dataset_card.json` |
-| B | Descriptive statistics | `reports/metrics/descriptive_stats.json` |
-| C | Exploration & visualisation | `reports/figures/01–06` |
-| D | Cleaning, engineering, encoding, scaling | `src/preprocess.py` |
-| E | Splitting & cross-validation | `src/train.py`, `data/processed/*.csv` |
-| F | Model implementation, tuning, justification | `artifacts/models/*.joblib`, `cv_results.json` |
-| G | Evaluation, unseen-data test, comparison | `reports/metrics/test_metrics.json`, `figures/07–12` |
-| H | Deployment, scalability, reliability, ethics | `src/app.py`, `src/templates/index.html` |
+| A | Data collection & 36-attribute codebook | `data/raw/data.csv`, `reports/metrics/dataset_card.json` |
+| B | Descriptive statistics (numeric + categorical) | `reports/metrics/descriptive_stats.json` |
+| C | Exploration, visualisation & BI cohort analytics | `reports/figures/01–06`, `reports/bi_dashboard.html` |
+| D | Cleaning, engineering, encoding, scaling & diagnostics | `src/preprocess.py`, `preprocessing_diagnostics.json` |
+| E | Splitting & multi-configuration cross-validation | `src/train.py`, `data/processed/*.csv`, `cv_comparison.json` |
+| F | Model implementation, math, tuning & justification | `artifacts/models/*.joblib`, `cv_results.json` |
+| G | Evaluation, unseen-data test, error analysis & comparison | `reports/metrics/test_metrics.json`, `figures/07–12` |
+| H | Deployment, scalability, reliability & fairness audit | `src/app.py`, `src/templates/index.html`, `fairness.json` |
+| I | Presentation, poster, article, viva & submission checklist | `SLIDES.md`, `POSTER.md`, `ARTICLE.md`, `VIVA_GUIDE.md` |
 
 ---
 
 ## A. Data collection and dataset description
 
-### A.1 Source
+### A.1 Source and collection methodology
 
 The dataset was obtained from the **UCI Machine Learning Repository** (ID 697), a public research
-repository, and is distributed under a **CC BY 4.0** licence. It is *not* one of the toy datasets used
-in class (iris, titanic, wine, breast-cancer, digits); it is a real administrative extract from a
-Portuguese polytechnic institute covering students enrolled between 2008/09 and 2018/19.
+repository, and is distributed under a **CC BY 4.0** licence. It is *not* one of the classroom toy
+datasets (iris, titanic, wine, breast-cancer, digits); it is a real administrative extract compiled by
+Realinho et al. (2021) at the **Instituto Politécnico de Portalegre** (Portugal), covering undergraduate
+students enrolled across 17 degree programmes between **2008/09 and 2018/19**. Academic registration
+systems were merged with national macroeconomic indicators (unemployment rate, inflation rate, GDP growth)
+matching each student's enrolment year, anonymised by stripping all identifiers, and labelled at the end
+of the normal course duration.
 
 - **Download:** `https://archive.ics.uci.edu/static/public/697/predict+students+dropout+and+academic+success.zip`
-- **Raw file:** `data.csv` (semicolon-separated, 533 KB)
-- **Rows:** 4 424 students — **Columns:** 37 (36 predictors + 1 target)
+- **Raw file:** `data/raw/data.csv` (semicolon-separated, 533 KB)
+- **Rows:** 4,424 students — **Columns:** 37 (36 predictors + 1 target)
 - **Missing cells:** 0 — **Exact duplicate rows:** 0
 
 ### A.2 Target variable
@@ -86,6 +98,48 @@ Key properties worth stating explicitly:
    are known at prediction time) but are expected to be weak predictors.
 5. **No identifiers.** The release contains no student ID, name or contact detail, which is what makes
    the dataset usable under GDPR-style data-minimisation rules (discussed in Part H).
+
+#### Complete 36-Attribute Data Dictionary
+
+| # | Attribute | Group / Type | Scale / Units / Codes | Missing |
+|---:|---|---|---|---:|
+| 1 | `Marital status` | Nominal (int64 → str) | Codes 1–6 (1=single, 2=married, etc.) | 0 |
+| 2 | `Application mode` | Nominal (int64 → str) | 18 admission phase codes (1–57) | 0 |
+| 3 | `Application order` | Numeric / Ordinal (int64) | 0 (first choice) to 9 | 0 |
+| 4 | `Course` | Nominal (int64 → str) | 17 degree codes (33–9991) | 0 |
+| 5 | `Daytime/evening attendance` | Binary (int8) | 1=daytime, 0=evening | 0 |
+| 6 | `Previous qualification` | Nominal (int64 → str) | 17 prior schooling codes (1–43) | 0 |
+| 7 | `Previous qualification (grade)` | Numeric (float64) | 0–200 scale (observed 95.0–190.0) | 0 |
+| 8 | `Nacionality` | Nominal (int64 → str) | 21 nationality codes (1–109) | 0 |
+| 9 | `Mother's qualification` | Nominal (int64 → str) | 29 education codes (1–44) | 0 |
+| 10 | `Father's qualification` | Nominal (int64 → str) | 34 education codes (1–44) | 0 |
+| 11 | `Mother's occupation` | Nominal (int64 → str) | 32 ISCO occupation codes (0–194) | 0 |
+| 12 | `Father's occupation` | Nominal (int64 → str) | 46 ISCO occupation codes (0–195) | 0 |
+| 13 | `Admission grade` | Numeric (float64) | 0–200 entry score (observed 95.0–190.0) | 0 |
+| 14 | `Displaced` | Binary (int8) | 1=yes, 0=no | 0 |
+| 15 | `Educational special needs` | Binary (int8) | 1=yes, 0=no | 0 |
+| 16 | `Debtor` | Binary (int8) | 1=debtor, 0=no | 0 |
+| 17 | `Tuition fees up to date` | Binary (int8) | 1=up to date, 0=in arrears | 0 |
+| 18 | `Gender` | Binary (int8) | 1=male, 0=female | 0 |
+| 19 | `Scholarship holder` | Binary (int8) | 1=yes, 0=no | 0 |
+| 20 | `Age at enrollment` | Numeric (int64) | Years (observed 17–70) | 0 |
+| 21 | `International` | Binary (int8) | 1=international, 0=domestic | 0 |
+| 22 | `Curricular units 1st sem (credited)` | Numeric (int64) | Unit count (0–20) | 0 |
+| 23 | `Curricular units 1st sem (enrolled)` | Numeric (int64) | Unit count (0–26) | 0 |
+| 24 | `Curricular units 1st sem (evaluations)` | Numeric (int64) | Exam attempts (0–45) | 0 |
+| 25 | `Curricular units 1st sem (approved)` | Numeric (int64) | Units passed (0–26) | 0 |
+| 26 | `Curricular units 1st sem (grade)` | Numeric (float64) | Portuguese 0–20 scale (0.0–18.88) | 0 |
+| 27 | `Curricular units 1st sem (without evaluations)` | Numeric (int64) | Unit count (0–12) | 0 |
+| 28 | `Curricular units 2nd sem (credited)` | Numeric (int64) | Unit count (0–19) | 0 |
+| 29 | `Curricular units 2nd sem (enrolled)` | Numeric (int64) | Unit count (0–23) | 0 |
+| 30 | `Curricular units 2nd sem (evaluations)` | Numeric (int64) | Exam attempts (0–33) | 0 |
+| 31 | `Curricular units 2nd sem (approved)` | Numeric (int64) | Units passed (0–20) | 0 |
+| 32 | `Curricular units 2nd sem (grade)` | Numeric (float64) | Portuguese 0–20 scale (0.0–18.57) | 0 |
+| 33 | `Curricular units 2nd sem (without evaluations)` | Numeric (int64) | Unit count (0–12) | 0 |
+| 34 | `Unemployment rate` | Numeric (float64) | % (observed 7.6–16.2, cohort-level) | 0 |
+| 35 | `Inflation rate` | Numeric (float64) | % (observed −0.8 to 3.7, cohort-level) | 0 |
+| 36 | `GDP` | Numeric (float64) | Annual growth % (−4.06 to +3.51) | 0 |
+| — | `Target` *(response)* | Categorical (str) | `Dropout`, `Enrolled`, `Graduate` | 0 |
 
 ---
 
@@ -141,6 +195,26 @@ One-way ANOVA (numeric attributes) and χ² tests of independence (categorical a
 | 10 | Gender | χ² | χ² = 233.3, df 2 | 2.2e-51 | V = 0.230 |
 | … | Inflation rate | ANOVA | F = 1.74 | 0.175 (n.s.) | — |
 | … | International | χ² | χ² = 1.28 | 0.527 (n.s.) | V = 0.017 |
+
+### B.3b Categorical and binary frequency / mode summary
+
+From `descriptive_stats.json["categorical_summary"]` (computed over all 17 categorical/binary predictors):
+
+| Attribute | Kind | Unique Levels | Mode | Mode Count | Mode Share | Positive (`=1`) Share |
+|---|---|---:|---:|---:|---:|---:|
+| `Marital status` | nominal | 6 | 1 (Single) | 3,919 | 88.58% | — |
+| `Application mode` | nominal | 18 | 1 (1st phase general) | 1,708 | 38.61% | — |
+| `Course` | nominal | 17 | 9500 (Nursing) | 766 | 17.31% | — |
+| `Previous qualification` | nominal | 17 | 1 (Secondary) | 3,717 | 84.02% | — |
+| `Nacionality` | nominal | 21 | 1 (Portuguese) | 4,314 | 97.51% | — |
+| `Daytime/evening attendance` | binary | 2 | 1 (Daytime) | 3,941 | 89.08% | 89.08% |
+| `Displaced` | binary | 2 | 1 (Yes) | 2,426 | 54.84% | 54.84% |
+| `Educational special needs` | binary | 2 | 0 (No) | 4,373 | 98.85% | 1.15% |
+| `Debtor` | binary | 2 | 0 (No) | 3,921 | 88.63% | 11.37% |
+| `Tuition fees up to date` | binary | 2 | 1 (Yes) | 3,896 | 88.07% | 88.07% |
+| `Gender` | binary | 2 | 0 (Female) | 2,868 | 64.83% | 35.17% (male) |
+| `Scholarship holder` | binary | 2 | 0 (No) | 3,325 | 75.16% | 24.84% |
+| `International` | binary | 2 | 0 (No) | 4,314 | 97.51% | 2.49% |
 
 ### B.4 Inferences drawn from the statistical patterns
 
@@ -210,6 +284,25 @@ both axes near zero; the partially-recovering students (low sem-1, higher sem-2)
 This visible "trajectory" structure motivates the engineered `grade_change` and `approved_change`
 features.
 
+### C.7 Additional multi-dimensional BI analytics (`src/bi_analysis.py` & `reports/bi_dashboard.html`)
+To go beyond static univariate/bivariate Python charts, `src/bi_analysis.py` computes multi-dimensional
+OLAP cohort aggregations (`reports/bi/*.csv`, `reports/metrics/bi_insights.json`) and renders a
+self-contained interactive slicer dashboard (`reports/bi_dashboard.html`) filterable by Degree Course,
+Tuition Status, Scholarship, Attendance Mode, and Age Band. Key BI findings not visible in Figures 01–06:
+
+1. **Course-level risk concentration:** Dropout varies more than 3× across major degree programmes —
+   `Informatics Engineering` (`54.1%` dropout, only `8.2%` graduate, $n=170$), `Equiniculture` (`55.3%`,
+   $n=141$), and `Management (evening)` (`50.7%`, $n=268$) suffer extreme attrition compared to `Nursing`
+   (`15.4%` dropout, `71.5%` graduate, $n=766$) and `Social Service` (`18.3%`, $n=355$).
+2. **Academic × Financial interaction funnel:** Even among strong Semester-1 performers (`6+ units`
+   approved), falling into tuition arrears raises the dropout rate from **`8.3%`** ($n=1,913$) to
+   **`55.6%`** ($n=81$). Conversely, students with `0` or `1–3` Sem-1 units and tuition arrears drop out
+   at **`96.2%`–`97.5%`**.
+3. **Age × Attendance × Scholarship interaction:** Among students aged `26–35` in daytime classes without
+   a scholarship ($n=409$), dropout reaches **`65.3%`**, whereas `26–35` evening students *with* a
+   scholarship ($n=26$) drop out at only **`11.5%`** — highlighting the protective effect of financial aid
+   paired with evening scheduling for mature learners.
+
 ---
 
 ## D. Data preparation and preprocessing
@@ -221,14 +314,20 @@ Implemented in `src/preprocess.py`. Each operation below lists **what** was done
 | 1 | Column-name normalisation (strip a stray tab in `Daytime/evening attendance\t`) | the UCI export contains a tab inside one header, which breaks attribute selection | 1 renamed column |
 | 2 | Exact duplicate removal | a duplicated student would be counted twice and could leak between train and test | 0 found (verified, not assumed) |
 | 3 | Type correction: 9 nominal code columns → string; 8 binary flags → int8 | integer codes (e.g. `Course = 9500`) carry no order; keeping them numeric would let a model split on "course number > 9000", which is meaningless | 17 columns re-typed |
-| 4 | Range clipping (grades → [0, 20], counts → ≥ 0) | grades are defined on 0–20 and counts cannot be negative; clipping removes impossible values while keeping legitimate extreme zeros | 0 values changed (data already valid) — the rule is defensive |
+| 4 | Range clipping: semester grades → `[0, 20]`, entry grades → `[0, 200]`, counts → `≥ 0` | Portuguese semester grades live on 0–20 while `Admission grade` and `Previous qualification (grade)` live on 0–200; scale-aware clipping removes impossible entries while keeping legitimate zeros | 0 values changed (verified `Previous qualification (grade)` preserved across 95.0–190.0) |
 | 5 | Outlier policy: **keep**, do not delete | the 726/877 IQR "outliers" in the grade columns are the exact-zero dropout cluster — deleting them would delete the signal (see B.4-2) | 0 rows removed |
-| 6 | Missing-value imputation (median for numeric, mode for nominal) inside the pipeline | robustness: 0 missing values exist here, but the deployed model must tolerate partial records | fitted on train folds only |
+| 6 | Missing-value imputation (median for numeric, mode for nominal & binary) inside the pipeline | robustness: 0 missing values exist here, but the deployed model must tolerate partial records across all feature types | fitted on train folds only |
 | 7 | Feature engineering (10 new columns) | encodes the *trajectory* structure seen in Figure 6 and de-correlates the raw semester counts | 36 → 46 model inputs before encoding |
 | 8 | One-hot encoding of nominal columns with `min_frequency = 20` | avoids implying order; folds rare levels (< 20 students) into one "infrequent" column, keeping dimensionality manageable | 9 nominal columns → 92 indicator columns; **129 model inputs** in total (29 numeric + 8 binary + 92 indicators) |
-| 9 | Standardisation (`StandardScaler`) for LR, k-NN and SVM only | these learners use Euclidean distance / gradient magnitude, so the 0–200 admission grade would otherwise dominate the 0–20 semester grades | z-scores, mean 0 / sd 1 |
+| 9 | Standardisation (`StandardScaler`) for LR, k-NN and SVM only | these learners use Euclidean distance / gradient magnitude, so the 0–200 entry grades would otherwise dominate the 0–20 semester grades | z-scores, mean 0 / sd 1 |
 | 10 | Class weighting (`balanced` / `balanced_subsample`) for LR, SVM, RF | the 2.8 : 1 imbalance would otherwise bias predictions toward `Graduate`; weights re-balance the loss without discarding data | per-class weights ≈ 1.04 / 1.86 / 0.67 |
 | 11 | All of the above wrapped in a scikit-learn `Pipeline` | imputation/encoding/scaling statistics must be learned **on training folds only**, otherwise the CV score is optimistically biased (preprocessing leakage) | one artefact handles raw → prediction |
+
+**Dimensionality-reduction, feature-selection, and clustering diagnostics (Part D verification, training partition only):**
+
+- **PCA dimensionality reduction (`preprocessing_diagnostics.json`):** Out of 129 encoded features, **29** principal components capture 90% of variance and **45** components capture 95%. Applying `PCA(0.95)` before Logistic Regression drops 5-fold CV macro-F1 from **0.7190** to **0.7023** while losing feature interpretability, so the full 129-column space is retained.
+- **Feature selection check:** `SelectFromModel(RF, threshold="median")` reduces 5-fold CV macro-F1 from **0.7168** to **0.7016**, confirming that weaker demographic/course indicators still provide marginal lift in ensemble splits.
+- **Unsupervised clustering check:** Fitting `KMeans(k=3)` on scaled training features produces Silhouette = **0.3363** and Adjusted Rand Index (ARI) vs true labels = **0.1787** — empirical evidence that unsupervised clustering cannot cleanly separate the transitional `Enrolled` band and supervised classification is required.
 
 **Engineered features (why each exists):**
 
@@ -287,9 +386,27 @@ Why 5-fold stratified rather than 10-fold or a single validation split:
    estimate. Tuning on the test set would make the reported accuracy meaningless.
 3. Because the same 5 folds are reused for every model, the per-fold scores are **paired**, which
    allows a paired t-test between models (Part G.5) instead of an informal "model A looks better".
-4. Limitation: CV on a single random partition still has variance from the split itself. A repeated
-   (5×5) CV or nested CV would reduce it further, at 5× the compute; the learning curve in Part G
-   shows the estimate is stable enough here.
+
+### E.3 Comparison across multiple cross-validation strategies
+
+To verify that model performance is not an artefact of a single 5-fold split, `compare_cv_strategies()`
+in `src/train.py` evaluates the tuned `Random Forest` and `Logistic Regression` pipelines on the
+**training partition only** under three distinct CV protocols (`reports/metrics/cv_comparison.json`):
+
+| Model | CV Configuration | Total Splits | Macro-F1 (mean ± σ) | Accuracy (mean ± σ) | ROC-AUC | Runtime |
+|---|---|---:|---:|---:|---:|---:|
+| Random Forest | `StratifiedKFold(5)` | 5 | 0.7168 ± 0.0166 | 0.7703 ± 0.0125 | 0.9048 | 4.21 s |
+| Random Forest | `StratifiedKFold(10)` | 10 | **0.7206** ± 0.0271 | 0.7717 ± 0.0212 | **0.9070** | 5.97 s |
+| Random Forest | `RepeatedStratifiedKFold(5×3)` | 15 | 0.7192 ± 0.0174 | 0.7717 ± 0.0135 | 0.9047 | 9.00 s |
+| Logistic Regression | `StratifiedKFold(5)` | 5 | 0.7179 ± 0.0176 | 0.7578 ± 0.0154 | 0.9049 | 0.32 s |
+| Logistic Regression | `StratifiedKFold(10)` | 10 | 0.7168 ± 0.0215 | 0.7570 ± 0.0180 | 0.9057 | 0.59 s |
+| Logistic Regression | `RepeatedStratifiedKFold(5×3)` | 15 | 0.7163 ± 0.0143 | 0.7569 ± 0.0129 | 0.9045 | 0.77 s |
+
+**Interpretation:** Across 5-fold, 10-fold, and 5×3 repeated CV, mean macro-F1 varies by less than
+`0.004` (`0.7168–0.7206` for RF, `0.7163–0.7179` for LR). As expected theoretically, 10-fold CV has
+slightly smaller training-size bias (`0.7206`) but higher fold-to-fold variance (`±0.0271` vs `±0.0166`)
+because validation folds are half as large (~354 vs ~708 rows). Repeated 5×3 CV lowers standard error
+and confirms the estimate is stable.
 ---
 
 ## F. Algorithm implementation, training and tuning
@@ -302,14 +419,32 @@ algorithm). It was chosen as the primary learner for four reasons:
 
 1. **Mixed, partly non-linear feature space.** Semester approval counts interact multiplicatively with
    fee status and age; a forest captures such interactions without manual specification.
-2. **No scaling requirement**, so the 0–200 admission grade and the 0–20 semester grades can coexist
+2. **No scaling requirement**, so the 0–200 entry grades and the 0–20 semester grades can coexist
    without distortion.
 3. **Robustness to the outliers we deliberately kept** (the exact-zero cluster) — trees split on order,
    not distance.
 4. **Native probability output plus permutation importance**, both of which the deployment layer needs
    (risk scores) and the institution needs (explainability).
 
-### F.2 Training and tuning protocol
+### F.2 Mathematical formulation of implemented algorithms
+
+1. **Random Forest (`RandomForestClassifier`):** An ensemble of $B$ CART decision trees fitted on bootstrap samples of size $n$ (`class_weight="balanced_subsample"`). At each internal node, only a random subset of $m = \text{max\_features}$ attributes is evaluated, choosing threshold $t$ minimizing weighted Gini impurity:
+   $$G(S) = 1 - \sum_{k=1}^{K} p_k^2, \qquad \Delta G = G(S) - \frac{|S_L|}{|S|}G(S_L) - \frac{|S_R|}{|S|}G(S_R)$$
+   Predicted probabilities average tree posteriors $\hat{P}(y=k \mid x) = \frac{1}{B}\sum_{b=1}^{B} \hat{P}_b(y=k \mid x)$. Reducing inter-tree correlation $\rho$ lowers ensemble variance from $\sigma^2$ to $\rho\sigma^2 + \frac{1-\rho}{B}\sigma^2$.
+
+2. **HistGradientBoosting (`HistGradientBoostingClassifier`):** Additive stagewise model $F_m(x) = F_{m-1}(x) + \nu\,h_m(x)$ over 255 histogram-binned feature thresholds, where each tree $h_m$ is fitted to negative gradients (pseudo-residuals) $-\frac{\partial \mathcal{L}(y_i, F_{m-1}(x_i))}{\partial F_{m-1}(x_i)}$ of multinomial log-loss with L2 leaf regularisation $\lambda\sum_j w_j^2$ and shrinkage $\nu$ (`learning_rate`).
+
+3. **Multinomial Logistic Regression (`LogisticRegression`):** Models class probabilities via softmax:
+   $$P(y=k \mid x) = \frac{\exp(w_k^T x + b_k)}{\sum_{j=1}^{K} \exp(w_j^T x + b_j)}$$
+   fitted via L-BFGS by minimizing class-weighted cross-entropy plus L2 penalty $\frac{1}{2C}\sum_{k=1}^{K}\|w_k\|_2^2$.
+
+4. **Support Vector Machine with RBF Kernel (`SVC`):** Solves the soft-margin dual problem using the Gaussian kernel $K(x, x') = \exp(-\gamma \|x - x'\|_2^2)$ (implicitly mapping inputs into an infinite-dimensional Hilbert space), trading margin width against slack penalties $C\sum_i \xi_i$, followed by 5-fold Platt sigmoid calibration $P(y=1 \mid f) = \frac{1}{1+\exp(Af+B)}$.
+
+5. **k-Nearest Neighbours (`KNeighborsClassifier`):** Non-parametric instance-based rule predicting via majority (or inverse-distance) vote over the $k$ nearest training neighbours under Minkowski distance $d_p(x, x') = \left(\sum_{j=1}^{d} |x_j - x'_j|^p\right)^{1/p}$ ($p=1$ Manhattan, $p=2$ Euclidean).
+
+6. **Majority Baseline (`DummyClassifier`):** Constant predictor outputting $\arg\max_k \hat{\pi}_k$ regardless of $x$, establishing the floor (`49.94%` accuracy / `0.2221` macro-F1).
+
+### F.3 Training and tuning protocol
 
 ```
 Pipeline(engineer → impute/encode/scale → classifier)
@@ -319,55 +454,46 @@ RandomizedSearchCV(n_iter = 25, cv = StratifiedKFold(5, shuffle, seed 42),
 
 Randomised search rather than exhaustive grid search because the joint space has 3 × 5 × 4 × 3 = 180
 combinations for the forest alone; 25 seeded draws cover the space at ~1/7 of the cost, and randomised
-search is at least as good as grid search when only a few hyper-parameters actually matter.
+search is at least as good as grid search when only a few hyper-parameters actually matter (Bergstra & Bengio, 2012).
 
 **Tuned values actually selected (all models):**
 
 | Model | Selected hyper-parameters |
 |---|---|
-| Random Forest (primary) | `n_estimators=500`, `max_depth=12`, `min_samples_leaf=1`, `max_features=0.3` |
-| Gradient Boosting (Hist) | `learning_rate=0.05`, `max_iter=200`, `max_leaf_nodes=15`, `min_samples_leaf=20`, `l2_regularization=0.1` |
+| Random Forest (primary) | `n_estimators=800`, `max_depth=16`, `min_samples_leaf=2`, `max_features='log2'` |
+| Gradient Boosting (Hist) | `learning_rate=0.1`, `max_iter=200`, `max_leaf_nodes=15`, `min_samples_leaf=20`, `l2_regularization=0.0` |
 | SVM (RBF) | `C=213.7`, `gamma=7.07e-4` |
 | Logistic Regression | `C=0.0746` (L2, lbfgs) |
 | k-NN | `k=5`, `weights=uniform`, `p=1` (Manhattan) |
 | Dummy (baseline) | majority class |
 
-### F.3 Why these settings make sense (justification, not just reporting)
+### F.4 Why these settings make sense (justification, not just reporting)
 
-- **`max_features = 0.3`** — with 129 correlated inputs, sampling ~39 features per split decorrelates
-  the trees. This is what turns a bag of trees into an ensemble: fold-to-fold standard deviation drops
-  to **±0.0099**, the smallest of all models (Figure 13).
-- **`max_depth = 12`** — the validation curve (Figure 14) shows training macro-F1 still rising beyond
-  depth 16 while CV macro-F1 plateaus at 12–16 and declines after; the search selected the plateau.
-- **`class_weight="balanced_subsample"`** — recomputes weights inside each bootstrap sample so the
-  minority `Enrolled` class is not out-voted in individual trees; the plain `balanced` option
-  over-corrected in preliminary runs.
-- **Boosting's shallow trees (`max_leaf_nodes=15`, `min_samples_leaf=20`)** with a low learning rate
-  and L2 penalty — the classical bias–variance trade-off for gradient boosting: many weak, heavily
-  regularised learners rather than few deep ones.
-- **SVM with large `C` and small `gamma`** — an almost-linear, very smooth boundary: the classes are
-  separated mainly by a few monotone performance variables, so a flexible kernel over-fits.
+- **`max_features = 'log2'` & `n_estimators = 800`** — sampling $\lfloor\log_2(129)\rfloor = 7$ features per split strongly decorrelates the 800 trees across the 129 correlated inputs, lowering ensemble variance while keeping per-tree runtime fast.
+- **`max_depth = 16`, `min_samples_leaf = 2`** — the validation curve (Figure 14) shows training macro-F1 still rising toward 1.0 beyond depth 12 while CV macro-F1 plateaus in the 12–16 region; `min_samples_leaf=2` prevents single-student leaf memorisation.
+- **`class_weight="balanced_subsample"`** — recomputes weights inside each bootstrap sample so the minority `Enrolled` class is not out-voted in individual trees.
+- **Boosting's shallow trees (`max_leaf_nodes=15`, `min_samples_leaf=20`)** with early stopping (`validation_fraction=0.1`) prevent overfitting on 3,539 rows.
+- **SVM with large `C` and small `gamma`** — an almost-linear, very smooth boundary: the classes are separated mainly by monotone performance variables, so a tight RBF kernel overfits.
 
-### F.4 Cross-validated performance (training partition only)
+### F.5 Cross-validated performance (training partition only)
 
 | Model | CV accuracy | CV macro-F1 | CV balanced acc. | CV ROC-AUC (wtd) | Fit time |
 |---|---:|---:|---:|---:|---:|
-| Logistic Regression | 0.7604 | **0.7203 ± 0.0168** | 0.7112 | 0.9055 | 44 s |
-| SVM (RBF) | 0.7578 | 0.7183 ± 0.0128 | 0.7263 | 0.9080 | 172 s |
-| **Random Forest** | 0.7714 | 0.7173 ± **0.0099** | 0.7123 | 0.9033 | 375 s |
-| Gradient Boosting | 0.7827 | 0.7143 ± 0.0144 | 0.7129 | 0.9080 | 131 s |
-| k-NN | 0.7372 | 0.6578 ± 0.0172 | 0.6441 | 0.8533 | 16 s |
-| Dummy (majority) | 0.4993 | 0.2220 ± 0.0002 | 0.3333 | 0.5000 | 1 s |
+| Logistic Regression | 0.7578 | **0.7179 ± 0.0176** | **0.7257** | 0.9049 | 16.0 s |
+| SVM (RBF) | 0.7567 | 0.7171 ± **0.0100** | 0.7252 | 0.9069 | 99.5 s |
+| **Random Forest** | 0.7703 | 0.7168 ± 0.0166 | 0.7133 | 0.9048 | 61.5 s |
+| Gradient Boosting | **0.7818** | 0.7142 ± 0.0184 | 0.7060 | **0.9079** | 25.5 s |
+| k-NN | 0.7409 | 0.6615 ± 0.0097 | 0.6538 | 0.8527 | 3.5 s |
+| Dummy (majority) | 0.4993 | 0.2220 ± 0.0002 | 0.3333 | 0.5000 | 0.5 s |
 
 ![CV stability](reports/figures/13_cv_fold_stability.png)
 ![Validation curve](reports/figures/14_validation_curve.png)
 
 **Reading of Figure 13:** the four strong learners overlap almost completely; their difference
-(0.7143–0.7203) is smaller than their fold-to-fold spread, i.e. *statistically indistinguishable*.
-k-NN is clearly separated and worse — a 129-dimensional space of correlated counts is a bad
-environment for a distance metric (curse of dimensionality). This is the first important critical
-finding: on this dataset the choice among linear, kernel, bagged and boosted models matters far less
-than the features themselves.
+(`0.7142–0.7179`) is smaller than their fold-to-fold spread, i.e. *statistically indistinguishable*.
+k-NN is clearly separated and worse — a 129-dimensional space of correlated counts suffers from the
+curse of dimensionality. On this dataset the choice among linear, kernel, bagged, and boosted models
+matters far less than the features themselves.
 
 ---
 
@@ -391,43 +517,46 @@ than the features themselves.
 
 | Model | Accuracy | Balanced acc. | Macro-F1 | Weighted-F1 | ROC-AUC | MCC | κ | Inference (ms/row) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **Random Forest (primary)** | 0.7616 | 0.7080 | **0.7095** | 0.7633 | 0.9045 | **0.6131** | **0.6115** | 0.215 |
-| Gradient Boosting | **0.7627** | 0.6893 | 0.6953 | 0.7564 | 0.9031 | 0.6084 | 0.6066 | **0.085** |
-| SVM (RBF) | 0.7424 | **0.7173** | 0.7050 | 0.7558 | 0.9038 | 0.6017 | 0.5947 | 0.177 |
-| Logistic Regression | 0.7322 | 0.7057 | 0.6939 | 0.7448 | **0.9045** | 0.5843 | 0.5783 | 0.032 |
-| k-NN | 0.7311 | 0.6370 | 0.6433 | 0.7143 | 0.8530 | 0.5509 | 0.5443 | 0.666 |
-| Dummy (majority) | 0.4994 | 0.3333 | 0.2221 | 0.3327 | 0.5000 | 0.0000 | 0.0000 | 0.116 |
+| **Random Forest (primary)** | **0.7638** | 0.7086 | **0.7102** | **0.7647** | **0.9082** | **0.6160** | **0.6148** | 0.186 |
+| SVM (RBF) | 0.7424 | **0.7164** | 0.7049 | 0.7551 | 0.9044 | 0.6003 | 0.5939 | 0.170 |
+| Logistic Regression | 0.7345 | 0.7085 | 0.6962 | 0.7469 | 0.9046 | 0.5880 | 0.5820 | **0.013** |
+| Gradient Boosting | 0.7627 | 0.6893 | 0.6957 | 0.7560 | 0.9025 | 0.6081 | 0.6062 | 0.023 |
+| k-NN | 0.7435 | 0.6515 | 0.6602 | 0.7270 | 0.8531 | 0.5720 | 0.5647 | 0.207 |
+| Dummy (majority) | 0.4994 | 0.3333 | 0.2221 | 0.3327 | 0.5000 | 0.0000 | 0.0000 | 0.102 |
 
 ![Model comparison](reports/figures/07_model_comparison.png)
 
-The primary model reaches **76.16 % accuracy** and **macro-F1 0.7095** on previously unseen students,
-**+26.2 points of accuracy** and **+0.49 macro-F1** over the majority-class baseline — so the model is
+The primary model reaches **76.38 % accuracy** and **macro-F1 0.7102** on previously unseen students,
+**+26.4 points of accuracy** and **+0.488 macro-F1** over the majority-class baseline — so the model is
 learning real structure, not the class prior.
 
-### G.3 Confusion matrix and per-class behaviour
+### G.3 Confusion matrix, per-class behaviour, and concrete error analysis
 
 ![Confusion matrix](reports/figures/08_confusion_matrix.png)
 
 | Actual \ Predicted | Dropout | Enrolled | Graduate | Recall | Precision | F1 |
 |---|---:|---:|---:|---:|---:|---:|
-| **Dropout** (284) | **204** | 46 | 34 | 0.718 | 0.836 | 0.773 |
-| **Enrolled** (159) | 29 | **85** | 45 | 0.535 | 0.480 | 0.506 |
-| **Graduate** (442) | 11 | 46 | **385** | 0.871 | 0.830 | 0.850 |
+| **Dropout** (284) | **205** | 45 | 34 | 0.722 | 0.820 | 0.768 |
+| **Enrolled** (159) | 33 | **84** | 42 | 0.528 | 0.488 | 0.508 |
+| **Graduate** (442) | 12 | 43 | **387** | 0.876 | 0.836 | 0.855 |
 
-**Interpretation.**
+**Error-case analysis (`test_metrics.json["error_analysis"]`):**
 
-- `Graduate` is almost solved (87.1 % recall, 83.0 % precision): the model rarely wastes a "safe"
-  prediction.
-- `Dropout` — the operationally most valuable class — is detected with **71.8 % recall** at **83.6 %
-  precision**. 80 of 284 future dropouts are still missed, which is the honest headline number for an
-  early-warning system.
-- `Enrolled` is by far the weakest (F1 0.506). 46 of 159 are called `Graduate` and 29 `Dropout`. This
-  is exactly the difficulty predicted in Part B: `Enrolled` is not a distinct behaviour but a
-  transitional state whose features sit between the other two classes. **Any claim that this model
-  "predicts three classes well" would be false — it predicts two classes well and one poorly.**
-- Errors are asymmetric in a useful way: false alarms on graduates (11) are far rarer than missed
-  dropouts, which is the safer direction for an intervention system (a false alarm costs a
-  conversation; a missed dropout costs a student).
+- Out of 885 unseen students, **209 (23.62%)** are misclassified. Crucially, the model's mean predicted
+  probability on correct predictions is **0.7393** versus only **0.5491** on errors, showing that
+  low-confidence predictions reliably flag uncertain borderline cases.
+- **Dropout false negatives (`Dropout → Graduate`, $n=34$):** These missed dropouts averaged **5.41**
+  approved units in Sem 2 (grade **11.52**), **5.56** approved units in Sem 1, and **91.2%** paid
+  tuition—nearly indistinguishable from true graduates (`6.58` units, `98.7%` paid). These likely
+  reflect external transfers or non-academic personal withdrawals that academic snapshots cannot foresee.
+- **Dropout → Enrolled ($n=45$):** Averaged `3.69` Sem-2 approved units and `93.3%` paid tuition, sitting
+  right inside the transitional `Enrolled` band (`3.83` units).
+- **`Enrolled` weakness (F1 0.508):** `33` called `Dropout` (mean Sem-2 approved `1.70`) and `42` called
+  `Graduate` (mean `5.67`). Because `Enrolled` is a right-censored transitional state, **any claim that
+  this model predicts all three classes equally well would be false — it predicts two terminal states well
+  and one transitional state modestly.**
+- **Asymmetric safety:** False alarms on graduates (`Graduate → Dropout`, $n=12$) are far rarer than
+  missed dropouts, and carry low mean confidence (`0.4584`).
 
 ### G.4 ROC and precision–recall analysis
 
@@ -451,15 +580,15 @@ students should move along the curve and accept the extra workload.
 
 | Rank | Feature | Drop in macro-F1 when shuffled |
 |---:|---|---:|
-| 1 | Curricular units 2nd sem (approved) | 0.242 |
-| 2 | Curricular units 1st sem (approved) | 0.081 |
-| 3 | Curricular units 2nd sem (enrolled) | 0.042 |
-| 4 | Tuition fees up to date | 0.030 |
-| 5 | Curricular units 1st sem (enrolled) | 0.018 |
-| 6 | Age at enrollment | 0.012 |
-| 7 | Father's occupation | 0.006 |
-| 8 | Curricular units 2nd sem (evaluations) | 0.005 |
-| … | Unemployment rate, GDP, inflation | ≤ 0.003 |
+| 1 | Curricular units 2nd sem (approved) | 0.2026 |
+| 2 | Curricular units 1st sem (approved) | 0.0778 |
+| 3 | Curricular units 2nd sem (enrolled) | 0.0192 |
+| 4 | Tuition fees up to date | 0.0185 |
+| 5 | Curricular units 2nd sem (grade) | 0.0161 |
+| 6 | Curricular units 1st sem (enrolled) | 0.0102 |
+| 7 | Curricular units 2nd sem (evaluations) | 0.0058 |
+| 8 | Scholarship holder | 0.0049 |
+| … | Age at enrollment, Marital status, Debtor | 0.0008–0.0035 |
 
 This confirms the descriptive statistics (B.4) and the exploration (C.3): the model is driven by
 **units actually passed**, then by **financial status**, then **age**, while the macro-economic
@@ -486,22 +615,22 @@ Paired t-tests over the same five CV folds (macro-F1):
 
 | Comparison | Mean difference | t | p-value | Significant at 0.05? |
 |---|---:|---:|---:|---|
-| RF vs Logistic Regression | −0.003 | −0.40 | 0.713 | no |
-| RF vs SVM (RBF) | −0.001 | −0.24 | 0.821 | no |
-| RF vs Gradient Boosting | +0.003 | 0.64 | 0.557 | no |
-| RF vs k-NN | **+0.060** | 8.31 | **0.001** | **yes** |
+| RF vs Logistic Regression | −0.0011 | −0.213 | 0.8419 | no |
+| RF vs SVM (RBF) | −0.0003 | −0.066 | 0.9502 | no |
+| RF vs Gradient Boosting | +0.0026 | +0.910 | 0.4145 | no |
+| RF vs k-NN | **+0.0553** | 7.020 | **0.0022** | **yes** |
 
 **Critical conclusion.** Random Forest, SVM, logistic regression and gradient boosting are
-*statistically indistinguishable* on this dataset (all p > 0.55); only k-NN is significantly worse. The
-choice among the top four must therefore be justified on secondary criteria, not on a 0.3-point F1
+*statistically indistinguishable* on this dataset (all p > 0.41); only k-NN is significantly worse. The
+choice among the top four must therefore be justified on secondary criteria, not on a 0.005-point F1
 difference:
 
 | Criterion | Winner | Comment |
 |---|---|---|
-| Test macro-F1 | RF (0.7095) | best, but within noise of SVM |
-| CV stability (std) | **RF (±0.0099)** | least sensitive to which students land in which fold |
-| Inference latency | Logistic Regression (0.032 ms) | 7× faster than RF |
-| Model size / memory | Logistic Regression (0.02 MB) vs RF (29.5 MB) | matters for edge or embedded deployment |
+| Test macro-F1 & ROC-AUC | **RF (0.7102 / 0.9082)** | highest on hold-out, though within noise of SVM |
+| CV stability (std) | SVM (±0.0100) / RF (±0.0166) | both stable across 5-fold, 10-fold, and 5×3 repeated CV |
+| Inference latency | **Logistic Regression (0.013 ms)** | ~14× faster than RF (`0.186 ms`) |
+| Model size / memory | Logistic Regression vs RF | LR is sub-100 KB vs multi-MB RF ensemble |
 | Interpretability | Logistic Regression (coefficients) / RF (importances) | RF importances were validated with permutation importance |
 | Non-linearity / interactions | RF, GB | LR needed the engineered ratios to compete |
 | Probability calibration | GB / LR | tree ensembles are over-confident; RF probabilities would need isotonic calibration in production |
@@ -516,17 +645,17 @@ from the same artefact directory.
 
 | Model | Strengths | Limitations observed here |
 |---|---|---|
-| **Random Forest** | captures non-linearity and interactions; robust to outliers and unscaled data; low variance; built-in importance | 29.5 MB artefact; over-confident probabilities; axis-aligned splits need many trees for smooth effects; slowest to tune |
-| **Gradient Boosting** | best raw accuracy (0.7627), fastest of the strong models (0.085 ms/row), handles mixed data natively | sequential training, easy to over-fit on 3.5 k rows, least stable per class (weakest `Enrolled`), harder to explain |
-| **SVM (RBF)** | best balanced accuracy (0.7173); strong in high dimensions; smooth boundaries | O(n²)–O(n³) training; no native feature importance; needs scaling and Platt calibration; C/gamma sensitive |
-| **Logistic Regression** | fastest, smallest, fully interpretable coefficients, well-calibrated probabilities; competitive thanks to engineered ratios | assumes additive log-odds effects; needs scaling; misses interactions unless engineered by hand |
-| **k-NN** | no training cost, trivially explainable ("similar students") | clearly worst (macro-F1 0.643); curse of dimensionality in 129 correlated features; slow inference that grows with the dataset |
+| **Random Forest** | captures non-linearity and interactions; robust to outliers and unscaled data; best hold-out macro-F1 (0.7102) & ROC-AUC (0.9082); built-in importance | 56.0 MB artefact (`800` trees); over-confident probabilities; axis-aligned splits need many trees for smooth effects |
+| **Gradient Boosting** | strong raw accuracy (0.7627), fast inference (0.023 ms/row), compact (0.42 MB), handles mixed data natively | sequential training, lower balanced accuracy (0.6893) without class weights, harder to explain |
+| **SVM (RBF)** | best balanced accuracy (0.7164); strong in high dimensions; smooth boundaries | $O(n^2)$–$O(n^3)$ training (99.5 s); no native feature importance; needs scaling and Platt calibration |
+| **Logistic Regression** | fastest (0.013 ms/row), smallest (0.02 MB), fully interpretable coefficients, competitive thanks to engineered ratios | assumes additive log-odds effects; needs scaling; misses interactions unless engineered by hand |
+| **k-NN** | no training cost, trivially explainable ("similar students") | clearly worst (macro-F1 0.6602); curse of dimensionality in 129 features; slow inference (0.207 ms/row) |
 | **Dummy** | establishes the floor (0.4994 accuracy) and proves the other models add value | none (by design) |
 
 ### G.9 Threats to validity
 
 1. **Single split.** The hold-out estimate has its own sampling error; with 885 students the 95 %
-   confidence interval on 76.2 % accuracy is roughly ±2.8 points. Differences below that are not
+   confidence interval on 76.4 % accuracy is roughly ±2.8 points. Differences below that are not
    meaningful — hence the paired tests and the CV table rather than a single number.
 2. **Temporal leakage of a benign kind.** The data span one institution over ten years and the split is
    random, not temporal. A truly prospective test (train 2008–2015, test 2016–2019) would be harder and
@@ -543,7 +672,7 @@ from the same artefact directory.
 ### H.1 What was deployed
 
 `src/app.py` is a FastAPI service that loads the exported pipeline
-(`artifacts/models/random_forest.joblib`, 29.5 MB) and exposes:
+(`artifacts/models/random_forest.joblib`, 56.0 MB) and exposes:
 
 | Endpoint | Purpose |
 |---|---|
@@ -557,27 +686,26 @@ Design decisions and the reasoning behind them:
 1. **One artefact, no training code at serving time.** Feature engineering is inside the pipeline
    (`FunctionTransformer(engineer)`), so the exact transformation used in training is the one used at
    inference — the most common source of silent production skew is eliminated by construction.
-2. **Schema validation instead of defensive guessing.** Pydantic enforces ranges (grade 0–200, age
-   16–90, flags as `0|1`) and returns HTTP 422 on violation, so an out-of-range input can never produce
-   a confident wrong answer.
-3. **Graceful partial input.** Missing fields are filled from training-set medians/modes, so a
-   counsellor can score a student with only semester results in hand.
+2. **Schema & domain validation instead of defensive guessing.** Pydantic enforces numeric bounds
+   (grade 0–200, semester grade 0–20, age 16–90, flags as `0|1`) plus domain invariants
+   (`approved <= enrolled` per semester, valid integer `Course` code normalised to string) and returns
+   HTTP 422 on violation, so invalid input can never produce a confident wrong answer.
+3. **Graceful partial input with exact dtype matching.** Missing fields are filled from training-set
+   medians (numeric) and string modes (nominal/binary), and all nominal codes are coerced to `str` so
+   they match the `OneHotEncoder` vocabulary learned in training.
 4. **Human-in-the-loop by design.** Every response carries a `disclaimer` and a non-punitive
-   `recommended_action`; the model never triggers an automatic sanction (no automatic expulsion, no
-   automatic fee block).
+   `recommended_action`; the model never triggers an automatic sanction.
 5. **Privacy by data minimisation.** The API accepts **no name, ID, e-mail or address**, and logs only
-   prediction, confidence and latency — never the payload. Nothing that could re-identify a student is
-   stored, which keeps the service inside GDPR Art. 5 and shrinks the blast radius of a breach.
+   prediction, confidence and latency — never the payload (GDPR Art. 5).
 
 ### H.2 Measured operational characteristics
 
 | Property | Measured value | Implication |
 |---|---|---|
-| Batch throughput | **0.215 ms/row** (RF, incl. preprocessing, 885 rows) | ≈ 4 650 rows/second on one CPU core; a whole cohort re-scores in well under a second |
-| Single HTTP request (warm) | **92–105 ms** wall-clock, measured on `/predict` | dominated by fixed per-request cost (JSON parse, 36-column DataFrame build, 500-tree traversal), not by model size |
-| Artefact size | 29.5 MB (RF) / 2.0 MB (SVM) / 0.02 MB (LR) | a container image with Python is ≈ 150 MB (estimate); fits any small VM |
-| Cold start | ≈ 1 s (joblib load + imports) | compatible with scale-to-zero hosting |
-| Resident memory | **338 MB** RSS with the API running (measured) | one replica on a 512 MB instance is sufficient for a faculty |
+| Batch throughput | **0.186 ms/row** (RF, incl. preprocessing, 885 rows) | ≈ 5,370 rows/second on one CPU core; a whole cohort re-scores in well under a second |
+| Single HTTP request (warm) | **~205 ms** model inference (`~447 ms` round-trip measured locally on `/predict`) | dominated by 800-tree single-row DataFrame traversal & HTTP overhead; `LogisticRegression` serves at 0.013 ms/row |
+| Artefact size | 56.0 MB (RF) / 1.9 MB (SVM) / 0.42 MB (GB) / 0.02 MB (LR) | fits comfortably in a lightweight Python container |
+| Automated API & pipeline verification | `pytest` (`4/4` tests passed) + live `uvicorn` probe (`/health`, `/metrics`, `/predict` 200, invalid 422, `/` 200) | reproducible deployment readiness verified end-to-end |
 
 **Scalability plan (in order of cost):**
 
@@ -609,20 +737,20 @@ The model was scored separately for each subgroup of the hold-out set (`src/fair
 
 | Attribute | Accuracy gap | Dropout-recall gap | Flag-rate gap |
 |---|---:|---:|---:|
-| Gender (male / female) | 0.044 | **0.013** | 0.170 |
-| Scholarship holder | 0.096 | 0.183 | 0.243 |
-| Debtor | 0.020 | 0.165 | 0.279 |
-| Tuition fees up to date | 0.154 | **0.386** | 0.702 |
-| Age band | 0.150 | **0.325** | 0.370 |
+| Gender (male / female) | 0.052 | **0.034** | 0.185 |
+| Scholarship holder | 0.093 | 0.179 | 0.232 |
+| Debtor | 0.027 | 0.129 | 0.243 |
+| Tuition fees up to date | 0.110 | **0.312** | 0.632 |
+| Age band | 0.132 | **0.292** | 0.337 |
 
 Reading of these numbers:
 
-- **Gender is nearly neutral** (dropout-recall gap 0.013): the model does not systematically miss
-  female or male dropouts. The larger flag-rate gap (17 points) reflects the different base rates
-  (46 % vs 24 % actual dropout), not discrimination.
+- **Gender is nearly balanced** (dropout-recall gap `0.034`: `0.710` male vs `0.676` female): the model
+  does not systematically miss female or male dropouts. The larger flag-rate gap (`18.5` points) reflects
+  different base rates (`46.0%` vs `24.4%` actual dropout), not discrimination.
 - **The financial and age gaps are large, and they largely track real differences in base rates**:
-  students in fee arrears drop out at 85 % and the model identifies 95.7 % of them. The *operational*
-  risk is different — a model that is excellent for one group and mediocre for another (recall 0.571
+  students in fee arrears drop out at `85.3%` and the model identifies `90.3%` of them. The *operational*
+  risk is different — a model that is excellent for one group and mediocre for another (recall `0.592`
   for students whose fees are up to date) will allocate counselling resources unevenly when capacity is
   limited.
 - **Mitigation adopted:** report per-group recall alongside the aggregate, never rank students across
@@ -651,29 +779,44 @@ Other ethical positions taken explicitly:
 
 | Phase | Duration | What runs | Success criterion |
 |---|---|---|---|
-| 0 – offline | done in this project | batch scoring of historical cohorts | macro-F1 ≥ 0.70 on unseen students (achieved 0.7095) |
+| 0 – offline | done in this project | batch scoring of historical cohorts | macro-F1 ≥ 0.70 on unseen students (achieved **0.7102**) |
 | 1 – shadow | 1 semester | model scores silently alongside existing tutoring triage | agreement with counsellor judgement; drift monitored |
 | 2 – assistive | 1 year | risk list shown to counsellors, no automated action | retained students per additional counsellor hour |
 | 3 – scaled | ongoing | nightly cohort scoring, annual retrain, published fairness report | recall stable across groups; drift alarms acted on |
 
 ---
 
-## I. Overall conclusions
+## I. Overall conclusions and submission deliverables
 
 1. **The problem is learnable, and the signal is behavioural.** Semester approved units dominate every
    other attribute; entry grades and macro-economic variables are nearly irrelevant.
-2. **A tuned Random Forest reaches 76.2 % accuracy and 0.7095 macro-F1 on 885 unseen students**, a
-   +26-point accuracy and +0.49 macro-F1 improvement over the majority baseline.
+2. **A tuned Random Forest reaches 76.38 % accuracy and 0.7102 macro-F1 on 885 unseen students**, a
+   +26.4-point accuracy and +0.488 macro-F1 improvement over the majority baseline.
 3. **The interesting result is the tie.** Four very different algorithms (linear, kernel, bagged,
-   boosted) land within 0.006 macro-F1 of each other and paired t-tests cannot separate them. Model
+   boosted) land within 0.004 macro-F1 on CV and paired t-tests cannot separate them. Model
    choice was therefore made on stability, interpretability and operational cost — not on a marginal
    score.
-4. **The model is good at the two extreme classes and weak at the middle one.** `Enrolled` F1 is 0.506
+4. **The model is good at the two extreme classes and weak at the middle one.** `Enrolled` F1 is 0.508
    because it is a transitional state; no amount of tuning fixes a label that is not behaviourally
    distinct. Recognising this is more valuable than reporting a flattering average.
 5. **Deployment is a data-protection exercise as much as an engineering one.** The service accepts no
    identifiers, is advisory, and exposes its own measured error rates — because an early-warning system
    that is wrong, opaque or punitive does more harm than no system at all.
+
+### Supporting Submission Deliverables
+- **Presentation Slides:** [`SLIDES.md`](SLIDES.md) and `Student_Dropout_Presentation.pptx` (12 slides)
+- **Poster:** [`POSTER.md`](POSTER.md)
+- **Technical Article:** [`ARTICLE.md`](ARTICLE.md)
+- **Interactive BI Dashboard:** [`reports/bi_dashboard.html`](reports/bi_dashboard.html)
+- **Viva Preparation Guide:** [`VIVA_GUIDE.md`](VIVA_GUIDE.md)
+- **Verification & Deployment Screenshots (`reports/screenshots/`):**
+
+![Running FastAPI Web UI and Prediction Result](reports/screenshots/01_running_app_predict.png)
+![Training and Hold-Out Evaluation Terminal Output](reports/screenshots/02_terminal_train_eval.png)
+![Live /health and /metrics Endpoints](reports/screenshots/03_health_metrics_terminal.png)
+![Executed Walkthrough Notebook](reports/screenshots/04_walkthrough_notebook.png)
+![Interactive BI Cohort Dashboard](reports/screenshots/05_bi_dashboard.png)
+![FastAPI Swagger OpenAPI Docs](reports/screenshots/06_swagger_docs.png)
 
 ---
 
@@ -693,22 +836,24 @@ Other ethical positions taken explicitly:
 
 ---
 
-## Appendix — reproducibility
+## Appendix — reproducibility, tests & source code index
 
 ```bash
 pip install -r requirements.txt
-python -m run_all                                   # A -> G  (about 15 min on 2 cores)
-uvicorn src.app:app --host 0.0.0.0 --port 8000      # H
-python -m src.fairness                              # subgroup audit
+python -m run_all                                   # A -> H (data, EDA, BI, train, evaluate, fairness)
+pytest -v                                           # automated pipeline + API validation tests
+uvicorn src.app:app --host 0.0.0.0 --port 8000      # H (web UI at / and API docs at /docs)
 jupyter nbconvert --execute --inplace notebooks/walkthrough.ipynb
 ```
 
 | Artefact | Content |
 |---|---|
 | `reports/metrics/dataset_card.json` | shape, dtypes, per-attribute ranges, target balance |
-| `reports/metrics/descriptive_stats.json` | five-number summary, skew, kurtosis, IQR outliers, ANOVA, chi-square |
-| `reports/metrics/cv_results.json` | tuned parameters, per-fold scores, fit time per model |
-| `reports/metrics/comparison_table.csv` | hold-out metrics for all six models |
-| `reports/metrics/test_metrics.json` | confusion matrix, per-class metrics, permutation importance, paired tests |
+| `reports/metrics/descriptive_stats.json` | five-number summary, skew, kurtosis, IQR outliers, categorical modes, ANOVA, chi-square |
+| `reports/metrics/bi_insights.json`, `reports/bi_dashboard.html` | multi-dimensional BI cohort tables & interactive slicer dashboard |
+| `reports/metrics/preprocessing_diagnostics.json` | PCA variance, `SelectFromModel` ablation, K-Means silhouette & ARI |
+| `reports/metrics/cv_results.json`, `cv_comparison.json` | tuned parameters, 5-fold / 10-fold / 5×3 repeated CV comparisons |
+| `reports/metrics/comparison_table.csv`, `test_metrics.json` | hold-out metrics, confusion matrix, error analysis, permutation importance, paired t-tests |
 | `reports/metrics/fairness.json` | subgroup accuracy / recall / flag rates and gaps |
 | `artifacts/models/*.joblib` | six exportable pipelines |
+| `src/config.py`, `src/data_loader.py`, `src/eda.py`, `src/bi_analysis.py`, `src/preprocess.py`, `src/train.py`, `src/evaluate.py`, `src/fairness.py`, `src/app.py` | complete, commented Python source code |

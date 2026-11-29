@@ -42,7 +42,7 @@ sys.path.insert(0, str(ROOT))
 import pandas as pd
 from IPython.display import Image, display
 
-from src import config
+from src import bi_analysis, config
 from src.data_loader import load_raw, dataset_card
 from src import eda, train, evaluate
 from src.preprocess import clean, engineer
@@ -86,6 +86,8 @@ print("ANOVA (numeric attributes vs target) — top 6")
 display(pd.DataFrame(stats["anova_numeric_vs_target"]).head(6))
 print("Chi-square (categorical attributes vs target) — top 6")
 display(pd.DataFrame(stats["chi2_categorical_vs_target"]).head(6))
+print("Categorical / binary summary (first 8)")
+display(pd.DataFrame(stats["categorical_summary"]).head(8))
 print("Class-conditional means")
 pd.DataFrame(stats["class_means"]).T[["Curricular units 1st sem (approved)",
       "Curricular units 2nd sem (approved)", "Age at enrollment", "Admission grade"]].round(2)
@@ -112,6 +114,18 @@ collinearity, which motivates the ratio features. (4) Tuition arrears and debtor
 status are the strongest administrative markers (Cramér's V = 0.43 / 0.24).
 """),
     md("""
+### C.7 Multi-dimensional BI insights (beyond static Python plots)
+
+`src/bi_analysis.py` computes course-level risk, early-warning Sem-1 approval × tuition
+funnels, and age × attendance × scholarship cohorts, exporting clean CSVs and an
+interactive slicer dashboard (`reports/bi_dashboard.html`).
+"""),
+    code("""
+bi_ins = bi_analysis.main()
+display(pd.DataFrame(bi_ins["top_dropout_courses"])[["Course_Name", "students", "dropout_pct", "graduate_pct", "arrears_pct"]])
+display(pd.DataFrame(bi_ins["sem1_tuition_funnel"]))
+"""),
+    md("""
 ## D. Data preparation
 
 Cleaning + 10 engineered features + encoding/scaling, all inside a scikit-learn
@@ -122,7 +136,13 @@ clean_df = clean(df)
 clean_df = engineer(clean_df)
 new_cols = config.ENGINEERED_FEATURES
 print("rows after cleaning:", len(clean_df))
+print("Previous qualification (grade) range:", clean_df["Previous qualification (grade)"].min(), "to", clean_df["Previous qualification (grade)"].max())
 clean_df[new_cols].describe().round(3)
+"""),
+    code("""
+diag = json.loads((config.METRICS_DIR / "preprocessing_diagnostics.json").read_text())
+print("Preprocessing diagnostics (training partition only):")
+print(json.dumps(diag, indent=2))
 """),
     md("""
 | Operation | Reason |
@@ -147,7 +167,13 @@ cv = json.loads((config.METRICS_DIR / "cv_results.json").read_text())
 rows = [{"model": k, "cv_macro_f1": v["cv_mean"]["f1_macro"],
          "cv_std": v["cv_std"]["f1_macro"], "cv_accuracy": v["cv_mean"]["accuracy"],
          "fit_s": v["fit_seconds"]} for k, v in cv.items()]
-pd.DataFrame(rows).sort_values("cv_macro_f1", ascending=False).round(4)
+display(pd.DataFrame(rows).sort_values("cv_macro_f1", ascending=False).round(4))
+
+cv_comp = json.loads((config.METRICS_DIR / "cv_comparison.json").read_text())
+print("Multiple CV strategy comparison (training partition only):")
+comp_rows = [{"model": m, "cv_strategy": s, **vals}
+             for m, strategies in cv_comp.items() for s, vals in strategies.items()]
+pd.DataFrame(comp_rows)
 """),
     md("""
 ## F. Algorithm, training and tuning

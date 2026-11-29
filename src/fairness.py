@@ -21,36 +21,18 @@ from sklearn.metrics import accuracy_score, f1_score, recall_score
 
 from . import config
 
-# Sensitive / administrative attributes that exist in the modelling frame.
-if config.DATASET == "uci":
-    ATTRIBUTES = {
-        "Gender": {1: "male", 0: "female"},
-        "Scholarship holder": {1: "scholarship", 0: "no scholarship"},
-        "Tuition fees up to date": {1: "fees up to date", 0: "fees in arrears"},
-        "Debtor": {1: "debtor", 0: "not a debtor"},
-    }
-else:  # OULAD
-    ATTRIBUTES = {
-        "gender": {"M": "male", "F": "female"},
-        "disability": {0: "no disability", 1: "disability"},
-        "imd_band": {band: band for band in
-                     ("0-10%", "10-20%", "20-30%", "30-40%", "40-50%",
-                      "50-60%", "60-70%", "70-80%", "80-90%", "90-100%")},
-    }
+ATTRIBUTES = {
+    "Gender": {1: "male", 0: "female"},
+    "Scholarship holder": {1: "scholarship", 0: "no scholarship"},
+    "Tuition fees up to date": {1: "fees up to date", 0: "fees in arrears"},
+    "Debtor": {1: "debtor", 0: "not a debtor"},
+}
 
 
 def age_band(age: pd.Series) -> pd.Series:
-    """UCI: continuous age -> the report's four bands."""
     bins = [0, 20, 25, 35, 200]
     labels = ["<=20", "21-25", "26-35", "36+"]
     return pd.cut(age, bins=bins, labels=labels).astype(str)
-
-
-def age_groups(df: pd.DataFrame) -> pd.Series:
-    """Age group column per dataset: derived bands (UCI) or the shipped band."""
-    if config.DATASET == "oulad":
-        return df["age_band"].astype(str)
-    return age_band(df["Age at enrollment"])
 
 
 def subgroup_metrics(df: pd.DataFrame, pred, proba) -> list[dict]:
@@ -61,7 +43,7 @@ def subgroup_metrics(df: pd.DataFrame, pred, proba) -> list[dict]:
             if mask.sum() < 20:
                 continue
             rows.append(_row(attr, name, df[mask], pred[mask], proba[mask]))
-    bands = age_groups(df)
+    bands = age_band(df["Age at enrollment"])
     for band in sorted(bands.unique()):
         mask = bands == band
         if mask.sum() < 20:

@@ -1,0 +1,66 @@
+{
+  "random_forest": {
+    "stratified_5fold": {
+      "n_splits_total": 5,
+      "f1_macro_mean": 0.7168,
+      "f1_macro_std": 0.0166,
+      "accuracy_mean": 0.7703,
+      "accuracy_std": 0.0125,
+      "balanced_accuracy_mean": 0.7133,
+      "roc_auc_mean": 0.9048,
+      "runtime_seconds": 4.21
+    },
+    "stratified_10fold": {
+      "n_splits_total": 10,
+      "f1_macro_mean": 0.7206,
+      "f1_macro_std": 0.0271,
+      "accuracy_mean": 0.7717,
+      "accuracy_std": 0.0212,
+      "balanced_accuracy_mean": 0.7177,
+      "roc_auc_mean": 0.907,
+      "runtime_seconds": 5.97
+    },
+    "repeated_5x3": {
+      "n_splits_total": 15,
+      "f1_macro_mean": 0.7192,
+      "f1_macro_std": 0.0174,
+      "accuracy_mean": 0.7717,
+      "accuracy_std": 0.0135,
+      "balanced_accuracy_mean": 0.7161,
+      "roc_auc_mean": 0.9047,
+      "runtime_seconds": 9.0
+    }
+  },
+  "logistic_regression": {
+    "stratified_5fold": {
+      "n_splits_total": 5,
+      "f1_macro_mean": 0.7179,
+      "f1_macro_std": 0.0176,
+      "accuracy_mean": 0.7578,
+      "accuracy_std": 0.0154,
+      "balanced_accuracy_mean": 0.7257,
+      "roc_auc_mean": 0.9049,
+      "runtime_seconds": 0.32
+    },
+    "stratified_10fold": {
+      "n_splits_total": 10,
+      "f1_macro_mean": 0.7168,
+      "f1_macro_std": 0.0215,
+      "accuracy_mean": 0.757,
+      "accuracy_std": 0.018,
+      "balanced_accuracy_mean": 0.7245,
+      "roc_auc_mean": 0.9057,
+      "runtime_seconds": 0.59
+    },
+    "repeated_5x3": {
+      "n_splits_total": 15,
+      "f1_macro_mean": 0.7163,
+      "f1_macro_std": 0.0143,
+      "accuracy_mean": 0.7569,
+      "accuracy_std": 0.0129,
+      "balanced_accuracy_mean": 0.7234,
+      "roc_auc_mean": 0.9045,
+      "runtime_seconds": 0.77
+    }
+  }
+}

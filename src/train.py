@@ -24,19 +24,25 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import seaborn as sns
 from scipy.stats import loguniform
+from sklearn.base import clone
+from sklearn.cluster import KMeans
+from sklearn.decomposition import PCA
 from sklearn.dummy import DummyClassifier
 from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
+from sklearn.feature_selection import SelectFromModel
 from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import adjusted_rand_score, silhouette_score
 from sklearn.model_selection import (
-    RandomizedSearchCV, StratifiedKFold, cross_validate, learning_curve,
-    train_test_split, validation_curve,
+    RandomizedSearchCV, RepeatedStratifiedKFold, StratifiedKFold, cross_validate,
+    learning_curve, train_test_split, validation_curve,
 )
 from sklearn.neighbors import KNeighborsClassifier
+from sklearn.pipeline import Pipeline
 from sklearn.svm import SVC
 
 from . import config
 from .data_loader import load_raw
-from .preprocess import build_model_pipeline, clean
+from .preprocess import build_model_pipeline, build_preprocessor, clean, engineer
 
 sns.set_theme(style="whitegrid", context="notebook")
 
@@ -169,6 +175,120 @@ def plot_validation_curve(best_rf, X_train, y_train, cv) -> None:
     plt.close(fig)
 
 
+def compare_cv_strategies(X_train: pd.DataFrame, y_train: pd.Series) -> dict:
+    """Compare multiple CV configurations on the training partition only (Part E).
+
+    Evaluates the tuned primary model (and Logistic Regression) under:
+      1. StratifiedKFold(n_splits=5)
+      2. StratifiedKFold(n_splits=10)
+      3. RepeatedStratifiedKFold(n_splits=5, n_repeats=3)
+    """
+    cv_configs = {
+        "stratified_5fold": StratifiedKFold(n_splits=5, shuffle=True, random_state=config.RANDOM_STATE),
+        "stratified_10fold": StratifiedKFold(n_splits=10, shuffle=True, random_state=config.RANDOM_STATE),
+        "repeated_5x3": RepeatedStratifiedKFold(n_splits=5, n_repeats=3, random_state=config.RANDOM_STATE),
+    }
+    candidates = {}
+    for m_name in (config.PRIMARY_MODEL, "logistic_regression"):
+        m_path = config.MODELS_DIR / f"{m_name}.joblib"
+        if m_path.exists():
+            candidates[m_name] = clone(joblib.load(m_path))
+
+    results: dict = {}
+    for model_name, est in candidates.items():
+        results[model_name] = {}
+        for cv_name, splitter in cv_configs.items():
+            t0 = time.perf_counter()
+            res = cross_validate(est, X_train, y_train, cv=splitter, scoring=config.SCORING, n_jobs=-1)
+            elapsed = round(time.perf_counter() - t0, 2)
+            f1_vals = res["test_f1_macro"]
+            acc_vals = res["test_accuracy"]
+            results[model_name][cv_name] = {
+                "n_splits_total": int(len(f1_vals)),
+                "f1_macro_mean": round(float(np.mean(f1_vals)), 4),
+                "f1_macro_std": round(float(np.std(f1_vals)), 4),
+                "accuracy_mean": round(float(np.mean(acc_vals)), 4),
+                "accuracy_std": round(float(np.std(acc_vals)), 4),
+                "balanced_accuracy_mean": round(float(np.mean(res["test_balanced_accuracy"])), 4),
+                "roc_auc_mean": round(float(np.mean(res["test_roc_auc"])), 4),
+                "runtime_seconds": elapsed,
+            }
+    (config.METRICS_DIR / "cv_comparison.json").write_text(json.dumps(results, indent=2))
+    print("[E] CV strategy comparison saved -> reports/metrics/cv_comparison.json")
+    return results
+
+
+def preprocessing_diagnostics(X_train: pd.DataFrame, y_train: pd.Series) -> dict:
+    """Part D diagnostics on training partition only: PCA, feature selection, clustering."""
+    cv = StratifiedKFold(n_splits=config.CV_FOLDS, shuffle=True, random_state=config.RANDOM_STATE)
+
+    # 1. PCA dimensionality reduction on scaled training representation
+    prep = build_preprocessor(scale=True)
+    X_eng = engineer(X_train)
+    X_scaled = prep.fit_transform(X_eng, y_train)
+    pca = PCA(random_state=config.RANDOM_STATE).fit(X_scaled)
+    cumvar = np.cumsum(pca.explained_variance_ratio_)
+    n_90 = int(np.searchsorted(cumvar, 0.90) + 1)
+    n_95 = int(np.searchsorted(cumvar, 0.95) + 1)
+
+    lr_full = build_model_pipeline(
+        LogisticRegression(max_iter=3000, class_weight="balanced", C=0.075, random_state=config.RANDOM_STATE),
+        scale=True,
+    )
+    lr_pca = Pipeline([
+        ("engineer", lr_full.named_steps["engineer"]),
+        ("prep", build_preprocessor(scale=True)),
+        ("pca", PCA(n_components=0.95, random_state=config.RANDOM_STATE)),
+        ("clf", LogisticRegression(max_iter=3000, class_weight="balanced", C=0.075, random_state=config.RANDOM_STATE)),
+    ])
+    full_scores = cross_validate(lr_full, X_train, y_train, cv=cv, scoring="f1_macro", n_jobs=-1)["test_score"]
+    pca_scores = cross_validate(lr_pca, X_train, y_train, cv=cv, scoring="f1_macro", n_jobs=-1)["test_score"]
+
+    # 2. Feature selection ablation (SelectFromModel with RandomForest inside CV)
+    rf_sel_pipe = Pipeline([
+        ("engineer", lr_full.named_steps["engineer"]),
+        ("prep", build_preprocessor(scale=False)),
+        ("select", SelectFromModel(
+            RandomForestClassifier(n_estimators=200, random_state=config.RANDOM_STATE, n_jobs=-1),
+            threshold="median",
+        )),
+        ("clf", RandomForestClassifier(
+            n_estimators=300, max_depth=12, max_features=0.3,
+            class_weight="balanced_subsample", random_state=config.RANDOM_STATE, n_jobs=-1,
+        )),
+    ])
+    sel_scores = cross_validate(rf_sel_pipe, X_train, y_train, cv=cv, scoring="f1_macro", n_jobs=-1)["test_score"]
+
+    # 3. Unsupervised clustering check on training features (why supervised labels are needed)
+    km = KMeans(n_clusters=3, n_init=10, random_state=config.RANDOM_STATE)
+    clusters = km.fit_predict(X_scaled)
+    sil = round(float(silhouette_score(X_scaled, clusters)), 4)
+    ari = round(float(adjusted_rand_score(y_train, clusters)), 4)
+
+    diag = {
+        "n_encoded_features": int(X_scaled.shape[1]),
+        "pca": {
+            "components_for_90pct_var": n_90,
+            "components_for_95pct_var": n_95,
+            "top5_variance_ratio": [round(float(x), 4) for x in pca.explained_variance_ratio_[:5]],
+            "lr_full_cv_f1_macro": round(float(np.mean(full_scores)), 4),
+            "lr_pca95_cv_f1_macro": round(float(np.mean(pca_scores)), 4),
+        },
+        "feature_selection": {
+            "method": "SelectFromModel(RF, threshold=median)",
+            "rf_selected_cv_f1_macro": round(float(np.mean(sel_scores)), 4),
+        },
+        "clustering_exploration": {
+            "method": "KMeans(k=3) on scaled training features",
+            "silhouette_score": sil,
+            "adjusted_rand_index_vs_target": ari,
+        },
+    }
+    (config.METRICS_DIR / "preprocessing_diagnostics.json").write_text(json.dumps(diag, indent=2))
+    print("[D] preprocessing diagnostics saved -> reports/metrics/preprocessing_diagnostics.json")
+    return diag
+
+
 def main(only: list[str] | None = None) -> dict:
     """Train (and tune) every model, or only the models named in ``only``.
 
@@ -236,6 +356,9 @@ def main(only: list[str] | None = None) -> dict:
 
     cv_path.write_text(json.dumps(cv_results, indent=2))
     plot_cv_stability(cv_results)
+    if not only:
+        compare_cv_strategies(X_train, y_train)
+        preprocessing_diagnostics(X_train, y_train)
 
     print(f"[F] done in {round(time.time() - t0, 1)}s; primary model = {config.PRIMARY_MODEL}")
     return cv_results

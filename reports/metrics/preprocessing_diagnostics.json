@@ -1,0 +1,25 @@
+{
+  "n_encoded_features": 129,
+  "pca": {
+    "components_for_90pct_var": 29,
+    "components_for_95pct_var": 45,
+    "top5_variance_ratio": [
+      0.3069,
+      0.1174,
+      0.0614,
+      0.0476,
+      0.046
+    ],
+    "lr_full_cv_f1_macro": 0.719,
+    "lr_pca95_cv_f1_macro": 0.7023
+  },
+  "feature_selection": {
+    "method": "SelectFromModel(RF, threshold=median)",
+    "rf_selected_cv_f1_macro": 0.7016
+  },
+  "clustering_exploration": {
+    "method": "KMeans(k=3) on scaled training features",
+    "silhouette_score": 0.3363,
+    "adjusted_rand_index_vs_target": 0.1787
+  }
+}

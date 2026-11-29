@@ -19,7 +19,7 @@ import joblib
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from . import config
 
@@ -29,17 +29,33 @@ log = logging.getLogger("student-success-api")
 MODEL_PATH = config.MODELS_DIR / f"{config.PRIMARY_MODEL}.joblib"
 model = joblib.load(MODEL_PATH) if MODEL_PATH.exists() else None
 
-# Defaults for every raw feature: median (numeric) / mode (categorical) of the
-# training partition.  Keeps the API usable with a partial payload.
-_train = pd.read_csv(config.DATA_PROCESSED / "train.csv")
-DEFAULTS: dict = {}
-for c in _train.columns:
-    if c == config.TARGET:
-        continue
-    if pd.api.types.is_numeric_dtype(_train[c]):
-        DEFAULTS[c] = float(_train[c].median())
-    else:
-        DEFAULTS[c] = str(_train[c].mode().iloc[0])
+
+def _load_training_defaults() -> tuple[dict, int]:
+    """Compute training-set medians (numeric) and string modes (nominal/binary)."""
+    train_path = config.DATA_PROCESSED / "train.csv"
+    if not train_path.exists():
+        return {}, 0
+    df = pd.read_csv(train_path)
+    for c in config.NOMINAL_FEATURES:
+        if c in df.columns:
+            df[c] = df[c].astype(str)
+    defaults: dict = {}
+    for c in df.columns:
+        if c == config.TARGET:
+            continue
+        if c in config.NOMINAL_FEATURES:
+            defaults[c] = str(df[c].mode().iloc[0])
+        elif c in config.BINARY_FEATURES:
+            defaults[c] = int(df[c].mode().iloc[0])
+        elif pd.api.types.is_numeric_dtype(df[c]):
+            defaults[c] = float(df[c].median())
+        else:
+            defaults[c] = str(df[c].mode().iloc[0])
+    return defaults, int(len(df))
+
+
+# Defaults for every raw feature from the training partition only (no test leakage).
+DEFAULTS, TRAIN_COUNT = _load_training_defaults()
 
 app = FastAPI(title="Student Success Early-Warning API", version="1.0.0")
 
@@ -47,27 +63,50 @@ app = FastAPI(title="Student Success Early-Warning API", version="1.0.0")
 class StudentRecord(BaseModel):
     """Only the fields a counsellor would realistically have at hand."""
 
-    admission_grade: float = Field(0, ge=0, le=200, alias="Admission grade")
-    previous_grade: float = Field(0, ge=0, le=200, alias="Previous qualification (grade)")
+    admission_grade: float = Field(126.1, ge=0, le=200, alias="Admission grade")
+    previous_grade: float = Field(133.1, ge=0, le=200, alias="Previous qualification (grade)")
     age: int = Field(19, ge=16, le=90, alias="Age at enrollment")
-    sem1_enrolled: int = Field(0, ge=0, le=30, alias="Curricular units 1st sem (enrolled)")
-    sem1_approved: int = Field(0, ge=0, le=30, alias="Curricular units 1st sem (approved)")
-    sem1_grade: float = Field(0, ge=0, le=20, alias="Curricular units 1st sem (grade)")
-    sem2_enrolled: int = Field(0, ge=0, le=30, alias="Curricular units 2nd sem (enrolled)")
-    sem2_approved: int = Field(0, ge=0, le=30, alias="Curricular units 2nd sem (approved)")
-    sem2_grade: float = Field(0, ge=0, le=20, alias="Curricular units 2nd sem (grade)")
+    sem1_enrolled: int = Field(6, ge=0, le=30, alias="Curricular units 1st sem (enrolled)")
+    sem1_approved: int = Field(4, ge=0, le=30, alias="Curricular units 1st sem (approved)")
+    sem1_grade: float = Field(11.2, ge=0, le=20, alias="Curricular units 1st sem (grade)")
+    sem2_enrolled: int = Field(6, ge=0, le=30, alias="Curricular units 2nd sem (enrolled)")
+    sem2_approved: int = Field(3, ge=0, le=30, alias="Curricular units 2nd sem (approved)")
+    sem2_grade: float = Field(10.1, ge=0, le=20, alias="Curricular units 2nd sem (grade)")
     debtor: Literal[0, 1] = Field(0, alias="Debtor")
     tuition_up_to_date: Literal[0, 1] = Field(1, alias="Tuition fees up to date")
     scholarship: Literal[0, 1] = Field(0, alias="Scholarship holder")
     gender: Literal[0, 1] = Field(1, alias="Gender")
-    course: int = Field(9500, ge=0, alias="Course")
+    course: int | str = Field("9500", alias="Course")
 
     model_config = {"populate_by_name": True}
+
+    @model_validator(mode="after")
+    def _check_domain_invariants(self) -> "StudentRecord":
+        if self.sem1_approved > self.sem1_enrolled:
+            raise ValueError("1st sem approved units cannot exceed 1st sem enrolled units")
+        if self.sem2_approved > self.sem2_enrolled:
+            raise ValueError("2nd sem approved units cannot exceed 2nd sem enrolled units")
+        # Normalize course code to a non-negative integer string matching training categories.
+        try:
+            course_int = int(str(self.course).strip())
+        except ValueError as exc:
+            raise ValueError("Course must be a valid integer course code") from exc
+        if course_int < 0:
+            raise ValueError("Course code cannot be negative")
+        self.course = str(course_int)
+        return self
 
 
 def build_row(payload: StudentRecord) -> pd.DataFrame:
     row = dict(DEFAULTS)
     row.update(payload.model_dump(by_alias=True))
+    # Enforce exact dtypes expected by the trained Pipeline (nominals as str, binaries as int).
+    for c in config.NOMINAL_FEATURES:
+        if c in row:
+            row[c] = str(row[c])
+    for c in config.BINARY_FEATURES:
+        if c in row:
+            row[c] = int(row[c])
     return pd.DataFrame([row])
 
 
@@ -96,10 +135,7 @@ def predict(payload: StudentRecord, request: Request) -> dict:
     proba = model.predict_proba(row)[0]
     classes = list(model.classes_)
     latency_ms = (time.perf_counter() - t0) * 1000
-    # report whatever label order the fitted pipeline uses, whatever the
-    # dataset: a 3-class UCI model and a binary OULAD model both work here.
-    order = [c for c in config.TARGET_ORDER if c in classes]
-    order += [c for c in classes if c not in order]
+    order = ["Dropout", "Enrolled", "Graduate"]
     probs = {c: round(float(proba[classes.index(c)]), 4) for c in order}
     top = max(probs, key=probs.get)
 
@@ -120,7 +156,7 @@ def predict(payload: StudentRecord, request: Request) -> dict:
             "No intervention needed; keep standard monitoring"
         ),
         "model": {"name": config.PRIMARY_MODEL, "version": "1.0.0",
-                  "trained_on": int(len(_train)), "latency_ms": round(latency_ms, 2)},
+                  "trained_on": TRAIN_COUNT, "latency_ms": round(latency_ms, 2)},
         "disclaimer": ("Statistical decision support only - not a final academic "
                        "judgement. A human counsellor must review every high-risk case."),
     }

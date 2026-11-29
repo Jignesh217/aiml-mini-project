@@ -274,12 +274,13 @@ semester change, total enrolled/approved, etc. — Section 5.3.2).
 
 From `reports/metrics/descriptive_stats.json`:
 
-- Mean **semester-2 approved units**: Dropout **1.94**, Enrolled **4.68**,
+- Mean **semester-2 approved units**: Dropout **1.94**, Enrolled **4.06**,
   Graduate **6.18**. The classes are almost separable on behaviour alone.
-- Mean **admission grade**: 126.0 / 128.2 / 129.8 — nearly flat, i.e. *entry*
+- Mean **admission grade**: 124.96 / 125.53 / 128.79 — nearly flat, i.e. *entry*
   aptitude barely predicts the outcome; *in-course* behaviour does.
-- **Tuition fees up to date**: 46 % of future dropouts are in arrears vs 12 % of
-  future graduates (Cramér's V ≈ 0.43, the strongest categorical association).
+- **Tuition fees up to date**: 32.2 % of future dropouts are in arrears vs 1.3 % of
+  future graduates (and 86.6 % of students in arrears drop out vs 24.7 % up to date;
+  Cramér's V = 0.431, the strongest categorical association).
 
 That last point is the domain insight the project exploits later for its fairness
 audit (Section 5.7).
@@ -354,11 +355,10 @@ once — the same import in two files is not re-explained.
 
 ### 5.1 `src/config.py` — the single source of truth
 
-**What it is:** ~270 lines, no modelling logic, only constants and one dispatch. **Why it
-exists:** every choice a marker might question (seed, split ratio, metric, model, feature
-lists) is written down once, in one file. The report can cite it, the tests can import it,
-and switching the allocated algorithm is a one-line edit. It also decides *which dataset*
-the whole project runs on (see §5.14).
+**What it is:** 118 lines, no logic, only constants. **Why it exists:** every choice a
+marker might question (seed, split ratio, metric, model, feature lists) is written
+down once, in one file. The report can cite it, the tests can import it, and switching
+the allocated algorithm is a one-line edit.
 
 ```python
 from pathlib import Path
@@ -381,10 +381,6 @@ for _p in (DATA_PROCESSED, FIGURES, METRICS_DIR, MODELS_DIR):
   from `ROOT`, so the project runs from any working directory and on any OS (no
   hard-coded `C:\\Users\\...`, no `/home/...`). This is the single most common reason
   student projects fail to run on the examiner's laptop.
-- **`DATASET`** — read once from `STUDENT_DATASET` (default `"uci"`) and then used to
-  choose the input file, the target column, the class labels, the feature groups and the
-  four output folders. Nothing else in the project is allowed to branch on the filename.
-  The full reasoning is in §5.14.
 - `_p.mkdir(parents=True, exist_ok=True)` at import time — **why:** every stage writes
   output without first checking that the folder exists. `exist_ok=True` makes it
   idempotent (calling it 100 times is harmless); `parents=True` creates intermediate
@@ -830,9 +826,10 @@ needs, and it is what exposes the huge ranges (approved units 0–26, age 17–7
 skew = df[numeric].skew()
 kurt = df[numeric].kurtosis()
 ```
-- *Skewness* measures asymmetry. 0 = symmetric; positive = long right tail. The grade
-  columns are strongly positive (a large mass at 0 plus a tail up to 18.9), which is a
-  *finding*, not a defect: it identifies the "passed nothing" cluster.
+- *Skewness* measures asymmetry. 0 = symmetric; negative = long left tail. The grade
+  columns are strongly negative (−1.568 and −1.314: a large mass at 0 plus the main body
+  around 11–14 up to 18.9), which is a *finding*, not a defect: it identifies the
+  "passed nothing" cluster.
 - *Kurtosis* (pandas reports **excess** kurtosis, so a normal distribution = 0)
   measures tail weight. High kurtosis means extreme values are more common than in a
   normal distribution — relevant because it argues *against* mean-based summaries.
@@ -962,8 +959,8 @@ share = pd.crosstab(df[col], df[TARGET], normalize="index") * 100
 share.plot(kind="bar", stacked=True, ...)
 ```
 `normalize="index"` converts counts to row percentages, so subgroups of different
-sizes are comparable ("of the students in arrears, 63 % dropped out" vs "of those up
-to date, 23 %"). **Why this matters:** it is the picture that motivates the fairness
+sizes are comparable ("of the students in arrears, 86.6 % dropped out" vs "of those up
+to date, 24.7 %"). **Why this matters:** it is the picture that motivates the fairness
 audit — the outcome composition changes drastically between financial subgroups.
 
 **Figure 6 — `plot_performance_scatter`.** Left: a scatter of semester-1 vs semester-2
@@ -1882,156 +1879,6 @@ jupyter==1.1.1   nbconvert==7.16.4
   `pip install -r requirements.txt` gives a complete environment (the alternative — a
   separate `requirements-dev.txt` — is extra ceremony for a one-user project).
 
-### 5.13 `src/fetch_oulad.py` — the bigger dataset (optional module)
-
-Everything above trains on 4,424 students. If the question is "can this hold up on more
-data?", the honest answer needs a bigger, *different* dataset, not more rows of the same
-one. This module builds that: the **Open University Learning Analytics Dataset** (OULAD),
-32,593 student-presentations from 28,785 students across 22 module presentations, with
-10,655,280 daily clickstream rows. Same question (will this student withdraw?), 7.4× the
-rows, and a rich behavioural signal the original data does not have.
-
-- **Why a loader is needed at all.** OULAD is *relational*: `studentInfo` (demographics
-  and result), `studentRegistration` (start/end dates), `assessments` + `studentAssessment`
-  (marks), `vle` + `studentVle` (clicks per site per day), `courses`. A classifier cannot
-  eat seven tables, so the module performs the join and the aggregation once and writes a
-  single flat file — the same shape of artefact as `data/processed/train.csv`.
-- **`download()`** fetches the UCI mirror (`archive.ics.uci.edu/dataset/349`) with
-  `urllib.request.urlretrieve`, then checks the byte count against `EXPECTED_BYTES`. The size
-  check is the cheap substitute for a checksum: an HTML error page saved as `oulad.zip`
-  fails loudly instead of failing mysteriously three steps later.
-- **`extract()`** pulls only the seven needed CSVs out of the zip into
-  `data/external/oulad_raw/`, so the 433 MB `studentVle.csv` never enters git
-  (see `.gitignore`) and the repo stays small.
-- **`assessment_features()`** joins `studentAssessment` to `assessments` to recover each
-  assessment's weight and deadline, then aggregates per student: number of assessments,
-  number submitted, mean/min score, `weighted_score` (the closest analogue of a final
-  grade), `n_late` (submitted after the deadline) and `n_banked` (credit carried over from
-  an earlier attempt). `submit_rate = submitted / offered` is the single strongest
-  behavioural feature in the resulting table.
-  The `'?'` markers in the source (exam rows have no day offset, some scores are blank)
-  are coerced with `pd.to_numeric(..., errors="coerce")`; that is why the columns arrive as
-  text and why a bare comparison raises `TypeError: '<' not supported ... 'str' and 'int'`
-  if the coercion is skipped.
-- **`vle_features()`** reads the entire 433 MB clickstream in one pass with explicit
-  dtypes (`VLE_DTYPES`: `int32` ids and clicks, `int16` day offsets, categoricals for the
-  module codes). As text that file is 433 MB; with these dtypes the in-memory frame is about
-  250 MB, which is why 4 GB of RAM is enough on a laptop. It then aggregates total clicks,
-  active days (`nunique` of the day column), distinct sites, first/last active day, and the
-  derived `clicks_per_active_day`.
-- **`build()`** left-joins everything onto `studentInfo` so the row count stays exactly
-  32,593 — an inner join would silently drop the students with no clicks, who are
-  disproportionately the ones who withdrew. It adds four ratio/flag features
-  (`no_registration_date`, `registered_after_start`, `credits_per_attempt`,
-  `clicks_per_credit`) and the target `dropout = (final_result == "Withdrawn")`.
-- **`LEAKY_COLUMNS`** is the most important line in the file. `date_unregistration`
-  records when the student left — using it predicts withdrawal with 99.7 % accuracy for a
-  reason that does not generalise, and `last_active_day`/`active_span`/`withdrew_before_end`
-  are the same information in disguise. The loader keeps them (they are useful for
-  description) but names them so they can be dropped in one line. This is exactly the
-  leakage discussion in §6.12, made concrete on a second dataset.
-- **Output.** `data/external/oulad_student_level.csv` — 32,593 × 35, 6.4 MB, committed, with
-  `dropout` (31.2 % positive) and the raw 4-class `final_result` for a multi-class variant.
-
-Measured on that file (80/20 stratified split, seed 42, `LEAKY_COLUMNS` dropped):
-HistGradientBoosting 0.8750 accuracy / 0.8072 F1 / 0.9473 AUC, Random Forest 0.8676 / 0.7915
-/ 0.9435, Logistic Regression 0.8208 / 0.7498 / 0.8804. Those numbers are *not* directly
-comparable with the 0.76 accuracy in §7 — OULAD is a binary task on distance-learning
-students with clickstream data, so it is easier than the three-class problem here. The
-point of the second dataset is scale and a sanity check, not a leaderboard entry.
-
-```bash
-python -m src.fetch_oulad            # download + join + write the flat CSV (~40 s)
-python -m src.fetch_oulad --skip-build   # download and extract only
-```
-
-### 5.14 `STUDENT_DATASET` — one pipeline, two datasets
-
-A second dataset is only useful if the **same** pipeline, not a fork of it, can learn
-from it. `src/config.py` therefore resolves the dataset first and derives everything else
-from it; no other module knows which file the rows came from.
-
-```python
-DATASET = os.environ.get("STUDENT_DATASET", "uci").strip().lower()
-if DATASET not in ("uci", "oulad"):
-    raise ValueError(f"STUDENT_DATASET must be 'uci' or 'oulad', got {DATASET!r}")
-
-if DATASET == "uci":
-    DATA_PROCESSED = ROOT / "data" / "processed"
-    FIGURES = REPORTS / "figures"
-    METRICS_DIR = REPORTS / "metrics"
-    MODELS_DIR = ROOT / "artifacts" / "models"
-else:
-    DATA_PROCESSED = ROOT / "data" / "processed" / DATASET
-    FIGURES = REPORTS / "figures" / DATASET
-    METRICS_DIR = REPORTS / "metrics" / DATASET
-    MODELS_DIR = ROOT / "artifacts" / "models" / DATASET
-```
-
-- **Why an environment variable and not a constant?** The committed `reports/` and
-  `data/processed/` hold the UCI #697 evidence quoted in `REPORT.md`. A configuration
-  flag inside the file invites "which value was committed?" confusion and a dirty diff;
-  an environment variable is per-run, so `main` always means UCI and an experiment always
-  names its dataset: `STUDENT_DATASET=oulad python -m src.train`.
-- **Why fail loudly on an unknown value?** A typo such as `STUDENT_DATASET=oulad2` would
-  otherwise silently fall back to the default and you would spend an hour reading the
-  wrong numbers.
-- **Why sub-directories for the non-default dataset?** `src.train` writes
-  `train.csv`/`test.csv`, `evaluate` writes figures 07–12 and `train` writes
-  `cv_results.json`. Writing those on top of the tracked UCI files would overwrite the
-  report's evidence with a different dataset's numbers — the worst kind of silent
-  corruption. Each dataset owning its own folder makes both runs coexist.
-
-What else the switch conditionalises, and why each piece is data-dependent:
-
-| constant | UCI #697 | OULAD | why it cannot be shared |
-|---|---|---|---|
-| `TARGET` | `Target` | `dropout` | different column names |
-| `TARGET_ORDER` | Dropout, Enrolled, Graduate | Completed, Dropout | 3 classes vs binary; every confusion matrix, ROC and fairness row iterates this list |
-| `CLASS_COLORS` | red/amber/teal | teal/red | the same colour must mean the same class in every figure |
-| `BINARY_FEATURES` | 8 yes/no flags | disability + 2 registration flags | feature sets do not intersect |
-| `NOMINAL_FEATURES` | 9 coded attributes | gender, region, education, IMD, age band, module, presentation | ditto |
-| `NUMERIC_FEATURES` | 19 grades/counts/macro indicators | 18 aggregates | ditto |
-| `ENGINEERED_FEATURES` | semester approval ratios | late rate, submission/credit ratios | the domain questions differ |
-| `DROP_COLUMNS` | `[]` | id, `final_result` + 4 post-outcome columns | leakage is dataset-specific |
-
-Downstream, each module makes exactly one dataset decision, and nothing else changes:
-
-- **`data_loader.load_raw`** dispatches to `_load_oulad`, which maps `disability` Y/N →
-  1/0, fills *activity* columns with 0 (a missing click row means no clicks, not an
-  unknown value — median-imputing them would invent engagement), drops `DROP_COLUMNS`,
-  and maps the 1/0 target to the string labels in `TARGET_ORDER`. Both loaders then
-  return the same contract: target column named `config.TARGET`, rows only, no leakage.
-- **`preprocess.clean`** needed no dataset branch at all: the grade/count clipping loops
-  match column names that simply do not occur in OULAD, and `drop_duplicates` plus the
-  `isin(TARGET_ORDER)` filter apply unchanged.
-- **`preprocess.engineer`** dispatches to `_engineer_oulad`, which builds `late_rate`,
-  `assessments_per_credit`, `clicks_per_assessment`, `score_range` and `weighted_gap` —
-  all row-wise, so they stay inside the fitted pipeline and cannot leak.
-- **`evaluate._auc`** picks the right ROC-AUC: `roc_auc_score(y, proba[:, 1],
-  pos_label=...)` for two classes, weighted one-vs-rest for three. The old single call
-  with `multi_class="ovr"` raises on binary labels, and `label_binarize` returns one
-  column instead of three, which is why `plot_roc` and `plot_precision_recall` branch on
-  `len(classes)`. `plot_confusion` reads its support count from `len(y_test)` instead of
-  a hard-coded 885, and the PR figure allocates one panel per class rather than three.
-- **`fairness`** swaps `ATTRIBUTES` (UCI: gender, scholarship, fees, debtor; OULAD:
-  gender, disability, IMD band) and `age_groups` (derived bands vs the shipped
-  `age_band`). `dropout_recall` still asks the same operational question.
-- **`eda`** keeps its plotting code and swaps the column lists in `DIST_COLS`,
-  `BOX_COLS`, `SCATTER` and `SUBGROUP_SPECS`; figure titles count classes from
-  `TARGET_ORDER` instead of asserting "three-class".
-- **`train`** required no change at all — it calls `clean(load_raw())` and lets
-  `config.NUMERIC_FEATURES + ENGINEERED_FEATURES` decide what the preprocessor sees.
-
-```bash
-STUDENT_DATASET=oulad python -m src.train               # all models, 32,588 rows after dedup
-STUDENT_DATASET=oulad STUDENT_PRIMARY_MODEL=gradient_boosting python -m src.evaluate
-```
-
-Expect the OULAD run to be slower than UCI: 7.4× the rows and ~66 preprocessed columns,
-so the random-forest search (25 draws × 5 folds × 400 trees) is the long pole, and
-`train` also spends one full validation-curve sweep on the forest for Figure 14.
-
 ## 6. The mathematics, basic to advanced
 
 This section explains the theory the code implements, in the order a beginner needs it.
@@ -2305,11 +2152,11 @@ correlate at 0.90, so their individual importances understate the *joint* contri
 
 | model | CV macro-F1 | ±σ | CV accuracy | tuned configuration |
 |---|---:|---:|---:|---|
-| Logistic Regression | **0.7203** | 0.0168 | 0.7604 | C = 0.0746 |
-| SVM (RBF) | 0.7183 | 0.0128 | 0.7578 | C = 213.7, γ = 7.07e-4 |
-| Random Forest | 0.7173 | 0.0099 | 0.7714 | 500 trees, depth 12, max_features 0.3 |
-| Gradient Boosting | 0.7143 | 0.0144 | 0.7827 | lr 0.05, 200 iters, 15 leaves |
-| k-NN | 0.6578 | 0.0172 | 0.7372 | k = 5, Manhattan, uniform |
+| Logistic Regression | **0.7179** | 0.0176 | 0.7578 | C = 0.0746 |
+| SVM (RBF) | 0.7171 | **0.0100** | 0.7567 | C = 213.7, γ = 7.07e-4 |
+| Random Forest | 0.7168 | 0.0166 | 0.7703 | 800 trees, depth 16, min_leaf 2, log2 |
+| Gradient Boosting | 0.7142 | 0.0184 | 0.7818 | lr 0.1, 200 iters, 15 leaves, min_leaf 20 |
+| k-NN | 0.6615 | 0.0097 | 0.7409 | k = 5, Manhattan, uniform |
 | Dummy (majority) | 0.2220 | 0.0002 | 0.4993 | — |
 
 **Read this table like a statistician, not a leaderboard.** The top four are within
@@ -2322,11 +2169,11 @@ on next year's intake.
 
 | model | accuracy | macro-F1 | ROC-AUC |
 |---|---:|---:|---:|
-| Gradient Boosting | 0.7627 | 0.7087 | 0.9013 |
-| **Random Forest (primary)** | **0.7616** | **0.7095** | **0.9045** |
-| SVM (RBF) | 0.7593 | 0.7061 | 0.9038 |
-| Logistic Regression | 0.7514 | 0.6972 | 0.8981 |
-| k-NN | 0.7254 | 0.6494 | 0.8519 |
+| **Random Forest (primary)** | **0.7638** | **0.7102** | **0.9082** |
+| SVM (RBF) | 0.7424 | 0.7049 | 0.9044 |
+| Logistic Regression | 0.7345 | 0.6962 | 0.9046 |
+| Gradient Boosting | 0.7627 | 0.6957 | 0.9025 |
+| k-NN | 0.7435 | 0.6602 | 0.8531 |
 | Dummy (majority) | 0.4994 | 0.2221 | 0.5000 |
 
 (Exact values for every metric, including MCC, kappa and latency, are in
@@ -2336,9 +2183,9 @@ on next year's intake.
 
 | class | support | precision | recall | F1 |
 |---|---:|---:|---:|---:|
-| Dropout | 284 | 0.836 | 0.718 | 0.773 |
-| Enrolled | 159 | 0.480 | 0.535 | **0.506** |
-| Graduate | 442 | 0.830 | 0.871 | 0.850 |
+| Dropout | 284 | 0.820 | 0.722 | 0.768 |
+| Enrolled | 159 | 0.488 | 0.528 | **0.508** |
+| Graduate | 442 | 0.836 | 0.876 | 0.855 |
 
 **The honest reading:** the model is good at recognising the two *terminal* states and
 mediocre at the *transient* one. This is not a bug in the model; it is a property of the
@@ -2351,12 +2198,12 @@ to separate them simply is not in the snapshot.
 
 Top permutation importances (drop in test macro-F1 when the column is shuffled):
 
-1. `Curricular units 2nd sem (approved)` — 0.242
-2. `Curricular units 1st sem (approved)` — 0.081
-3. `Curricular units 2nd sem (enrolled)` — 0.042
-4. `Tuition fees up to date` — 0.030
-5. `Curricular units 1st sem (enrolled)` — 0.018
-6. `Age at enrollment` — 0.012
+1. `Curricular units 2nd sem (approved)` — 0.203
+2. `Curricular units 1st sem (approved)` — 0.078
+3. `Curricular units 2nd sem (enrolled)` — 0.019
+4. `Tuition fees up to date` — 0.019
+5. `Curricular units 2nd sem (grade)` — 0.016
+6. `Curricular units 1st sem (enrolled)` — 0.010
 
 **Three independent methods agree** (class means in Part B, the correlation heatmap in
 Part C, permutation importance in Part G): academic progress and fee status carry the
@@ -2399,7 +2246,7 @@ is a concrete, defensible scalability statement rather than a hand-wave.
 
 ```bash
 # 0. prerequisites: Python 3.10+ (3.12 tested), ~1 GB disk, 2 GB RAM
-git clone <this-repo-url> student-success && cd student-success
+git clone https://github.com/Jignesh217/aiml-mini-project && cd aiml-mini-project
 
 # 1. isolate the environment (never install into the system Python)
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate

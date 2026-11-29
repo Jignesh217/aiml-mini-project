@@ -31,7 +31,7 @@ from . import config
 from .train import model_specs
 
 sns.set_theme(style="whitegrid", context="notebook")
-COLORS = dict(config.CLASS_COLORS)
+COLORS = {"Dropout": "#d1495b", "Enrolled": "#edae49", "Graduate": "#00798c"}
 MODEL_LABELS = {
     "dummy_most_frequent": "Dummy (majority)",
     "logistic_regression": "Logistic Regression",
@@ -47,17 +47,6 @@ def _proba(model, X):
         return model.predict_proba(X)
     scores = model.decision_function(X)
     return (scores - scores.min()) / (scores.max() - scores.min() + 1e-9)
-
-
-def _auc(y_true, proba, classes) -> float:
-    """Weighted one-vs-rest AUC, or a plain positive-class AUC for 2 classes."""
-    if len(classes) == 2:
-        # roc_auc_score no longer takes pos_label: encode the positive class
-        # (= the second label, "Dropout") as 1 and score the matching column.
-        y_bin = (np.asarray(y_true) == classes[1]).astype(int)
-        return roc_auc_score(y_bin, proba[:, 1])
-    return roc_auc_score(y_true, proba, multi_class="ovr", average="weighted",
-                         labels=list(classes))
 
 
 def evaluate_models(X_test, y_test) -> pd.DataFrame:
@@ -77,7 +66,9 @@ def evaluate_models(X_test, y_test) -> pd.DataFrame:
             "balanced_accuracy": balanced_accuracy_score(y_test, pred),
             "f1_macro": f1_score(y_test, pred, average="macro"),
             "f1_weighted": f1_score(y_test, pred, average="weighted"),
-            "roc_auc_ovr": _auc(y_test, proba, list(model.classes_)),
+            "roc_auc_ovr": roc_auc_score(y_test, proba, multi_class="ovr",
+                                         average="weighted",
+                                         labels=list(model.classes_)),
             "mcc": matthews_corrcoef(y_test, pred),
             "kappa": cohen_kappa_score(y_test, pred),
             "inference_ms_per_row": infer_ms,
@@ -118,8 +109,8 @@ def plot_confusion(model, X_test, y_test) -> dict:
         ax.set_title(f"Confusion matrix - {title}")
         ax.set_xlabel("predicted")
         ax.set_ylabel("actual")
-    fig.suptitle(f"Figure 8 - {MODEL_LABELS.get(config.PRIMARY_MODEL)} on "
-                 f"{len(y_test):,} unseen students", fontsize=12)
+    fig.suptitle(f"Figure 8 - {MODEL_LABELS.get(config.PRIMARY_MODEL)} on 885 unseen students",
+                 fontsize=12)
     fig.tight_layout()
     fig.savefig(config.FIGURES / "08_confusion_matrix.png", dpi=150, bbox_inches="tight")
     plt.close(fig)
@@ -142,14 +133,12 @@ def plot_roc(models: dict, X_test, y_test) -> None:
     for name, model in models.items():
         if name == "dummy_most_frequent":
             continue
-        proba = _proba(model, X_test)
         classes = list(model.classes_)
-        auc = _auc(y_test, proba, classes)
-        if len(classes) == 2:
-            fpr, tpr, _ = roc_curve(y_test, proba[:, 1], pos_label=str(classes[1]))
-        else:
-            y_bin = label_binarize(y_test, classes=classes)
-            fpr, tpr, _ = roc_curve(y_bin.ravel(), proba.ravel())
+        y_bin = label_binarize(y_test, classes=classes)
+        proba = _proba(model, X_test)
+        fpr, tpr, _ = roc_curve(y_bin.ravel(), proba.ravel())
+        auc = roc_auc_score(y_test, proba, multi_class="ovr",
+                            average="weighted", labels=classes)
         ax.plot(fpr, tpr, lw=2, label=f"{MODEL_LABELS[name]} (AUC={auc:.3f})")
     ax.plot([0, 1], [0, 1], "k--", lw=1)
     ax.set_xlabel("false positive rate")
@@ -163,17 +152,12 @@ def plot_roc(models: dict, X_test, y_test) -> None:
 
 def plot_precision_recall(model, X_test, y_test) -> None:
     proba = _proba(model, X_test)
-    classes = list(model.classes_)
-    # one indicator column per class -> works for the 2-class and 3-class case
-    y_bin = np.column_stack([(y_test == c).to_numpy() for c in classes])
-    fig, axes = plt.subplots(1, len(classes), figsize=(5 * len(classes), 4.3),
-                             sharey=True, squeeze=False)
-    axes = axes.ravel()
-    for i, cls in enumerate(classes):
-        colour = COLORS.get(cls, "#4c72b0")
+    y_bin = label_binarize(y_test, classes=list(model.classes_))
+    fig, axes = plt.subplots(1, 3, figsize=(15, 4.3), sharey=True)
+    for i, cls in enumerate(model.classes_):
         prec, rec, _ = precision_recall_curve(y_bin[:, i], proba[:, i])
-        axes[i].plot(rec, prec, lw=2, color=colour)
-        axes[i].fill_between(rec, prec, alpha=0.15, color=colour)
+        axes[i].plot(rec, prec, lw=2, color=COLORS[cls])
+        axes[i].fill_between(rec, prec, alpha=0.15, color=COLORS[cls])
         axes[i].axhline(y_bin[:, i].mean(), ls="--", color="grey", lw=1,
                         label=f"baseline {y_bin[:, i].mean():.2f}")
         axes[i].set_title(f"{cls}")
@@ -247,6 +231,51 @@ def paired_tests(cv_results: dict) -> list[dict]:
     return out
 
 
+def error_analysis(model, X_test: pd.DataFrame, y_test: pd.Series) -> dict:
+    """Inspect misclassified hold-out students to understand failure modes."""
+    pred = pd.Series(model.predict(X_test), index=X_test.index)
+    proba = _proba(model, X_test)
+    max_conf = proba.max(axis=1)
+    frame = X_test.copy()
+    frame["actual"] = y_test.values
+    frame["predicted"] = pred.values
+    frame["correct"] = frame["actual"] == frame["predicted"]
+    frame["confidence"] = max_conf
+
+    key_cols = [
+        "Curricular units 2nd sem (approved)",
+        "Curricular units 2nd sem (grade)",
+        "Curricular units 1st sem (approved)",
+        "Tuition fees up to date",
+        "Age at enrollment",
+        "Admission grade",
+    ]
+
+    summary = {
+        "total_test": int(len(frame)),
+        "total_errors": int((~frame["correct"]).sum()),
+        "error_rate": round(float((~frame["correct"]).mean()), 4),
+        "mean_conf_correct": round(float(frame.loc[frame["correct"], "confidence"].mean()), 4),
+        "mean_conf_error": round(float(frame.loc[~frame["correct"], "confidence"].mean()), 4),
+        "confusion_pairs": [],
+    }
+    for actual in config.TARGET_ORDER:
+        for predicted in config.TARGET_ORDER:
+            sub = frame[(frame["actual"] == actual) & (frame["predicted"] == predicted)]
+            if sub.empty:
+                continue
+            row = {
+                "actual": actual,
+                "predicted": predicted,
+                "is_error": actual != predicted,
+                "count": int(len(sub)),
+                "mean_confidence": round(float(sub["confidence"].mean()), 4),
+                "feature_means": {c: round(float(sub[c].mean()), 3) for c in key_cols if c in sub.columns},
+            }
+            summary["confusion_pairs"].append(row)
+    return summary
+
+
 def main() -> dict:
     test_df = pd.read_csv(config.DATA_PROCESSED / "test.csv")
     train_df = pd.read_csv(config.DATA_PROCESSED / "train.csv")
@@ -275,6 +304,7 @@ def main() -> dict:
 
     cv_results = json.loads((config.METRICS_DIR / "cv_results.json").read_text())
     tests = paired_tests(cv_results)
+    err_summary = error_analysis(primary, X_test, y_test)
 
     pred = primary.predict(X_test)
     out = {
@@ -286,6 +316,7 @@ def main() -> dict:
         "primary_accuracy": round(float(accuracy_score(y_test, pred)), 4),
         "primary_macro_f1": round(float(f1_score(y_test, pred, average="macro")), 4),
         "confusion": cm_info,
+        "error_analysis": err_summary,
         "feature_importance": importance,
         "paired_t_tests": tests,
         "comparison": table.round(4).to_dict(orient="records"),

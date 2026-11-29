@@ -1,15 +1,15 @@
-# Presentation outline — Predicting Student Dropout and Academic Success
+# Presentation Outline — Predicting Student Dropout and Academic Success
 
-17 slides, ~10 minutes + Q&A. The same deck exists as a slide artifact in the chat
-(`Predicting Student Dropout — ML Workflow Presentation`); this file is the plain-text
-version with the speaker notes, useful for rehearsal and for the written submission.
+17 slides, ~10 minutes + Q&A. Also exported as `Student_Dropout_Presentation.pptx`
+using the exact verified numbers from `reports/metrics/`.
 
 ---
 
 ### 1. Title
-**Predicting Student Dropout and Academic Success** — a complete ML workflow on 4 424 students,
+**Predicting Student Dropout and Academic Success** — a complete ML workflow on 4,424 students,
 Random Forest + 5 comparators.
-*Notes:* every number here comes from the executed pipeline (`REPORT.md`, 14 figures).
+**Presenter:** `[STUDENT NAME]` · **Seat No.:** `[SEAT NUMBER]` · **PRN:** `[PRN]` · **MIT Academy of Engineering**
+**GitHub:** https://github.com/Jignesh217/aiml-mini-project
 
 ### 2. Problem statement
 - Withdrawal is discovered after the year is lost.
@@ -21,117 +21,92 @@ Random Forest + 5 comparators.
 ### 3. A. Dataset — UCI #697
 | Property | Value |
 |---|---|
-| Students | 4 424 (2008/09–2018/19) |
-| Predictors | 36 (academic, prior education, social, financial, macro) |
-| Target | Dropout 1 421 · Enrolled 794 · Graduate 2 209 |
+| Students | 4,424 (2008/09–2018/19) |
+| Predictors | 36 (19 numeric, 9 nominal, 8 binary) |
+| Target | Dropout 1,421 · Enrolled 794 · Graduate 2,209 |
 | Missing / duplicates | 0 / 0 (verified) |
 | Licence | CC BY 4.0 |
 
 - Not a classroom toy set; no student identifier → data minimisation by design.
 
 ### 4. B. Descriptive statistics — where the signal lives
-- Semester-2 approved units: **1.94 / 4.06 / 6.18** — ANOVA F = 1 410.
-- Admission grade: 125.0 / 125.5 / 128.8 on a 200 scale — almost no separation.
+- Semester-2 approved units: **1.94 / 4.06 / 6.18** — ANOVA F = 1,410.7.
+- Admission grade: 124.96 / 125.53 / 128.79 on a 200 scale — weak separation.
 - Grade skew −1.57 / −1.31 caused by an exact-zero cluster.
-- Cramér's V: tuition arrears **0.43**, scholarship 0.30, debtor 0.24.
-- Inflation p = 0.175 → macro-economic variables are noise here.
+- Cramér's V: tuition arrears **0.431**, scholarship 0.304, debtor 0.242.
+- Categorical modes: 88.1% tuition up to date, 24.8% scholarship, 35.2% male.
 - Inference: **behaviour during the course, not aptitude at entry, predicts outcome.**
 
-### 5. C. Six visualisations → six inferences
+### 5. C. Six visualisations + BI cohort analytics
 1. Class balance → accuracy is unusable.
 2. Approved-unit densities nearly disjoint → learnable.
 3. Semester counts correlate at 0.90 → add ratio features.
 4. Medians fall monotonically Graduate → Enrolled → Dropout.
-5. 86 % dropout share in fee arrears vs 24 % up to date.
-6. Trajectory plot → `grade_change` / `approved_change` features.
+5. 86.6 % dropout share in fee arrears vs 24.7 % up to date.
+6. BI Cohort Insights (`reports/bi_dashboard.html`): `6+ Sem-1 units` drops out at **55.6%** if fees are in arrears vs **8.3%** if up to date; `Informatics Engineering` has 54.1% dropout vs `Nursing` 15.4%.
 
-### 6. D. Preprocessing
+### 6. D. Preprocessing & leakage prevention
 - Duplicates 0; **outliers kept** (zero cluster is the signal).
+- Scale-aware clipping: `[0, 20]` for semester grades, `[0, 200]` for entry grades.
 - Nominal codes → strings → one-hot (`min_frequency=20`) → 129 inputs.
-- 10 engineered features (ratios, changes, zero-approved flag).
-- Impute + scale **inside the pipeline** → no leakage.
+- 10 engineered features inside `Pipeline`; PCA(95%) needs 45 components (loses F1 0.719→0.702); K-Means clustering ARI = 0.179 confirms supervised learning is necessary.
 - Scaling only for LR / kNN / SVM; class weights for imbalance.
 
-### 7. E. Split and cross-validation
-- Stratified 80/20 → 3 539 / 885, class mix preserved.
-- Test locked until the final evaluation.
-- StratifiedKFold(5, shuffle, seed 42) on training only.
-- Fold SD used as an uncertainty band; same folds for all models → paired t-tests.
+### 7. E. Split and multi-configuration cross-validation
+- Stratified 80/20 → 3,539 / 885, class mix preserved (`test.csv` locked until Part G).
+- Three CV configs compared on training data only (RF):
+  - `StratifiedKFold(5)`: **0.7168 ± 0.0166** (4.2s)
+  - `StratifiedKFold(10)`: **0.7206 ± 0.0271** (6.0s)
+  - `RepeatedStratifiedKFold(5×3)`: **0.7192 ± 0.0174** (9.0s)
 
 ### 8. F. CV macro-F1 (chart)
-Logistic 0.7203 · SVM 0.7183 · **RF 0.7173** · GB 0.7143 · k-NN 0.6578 · Dummy 0.2220.
-*Point:* the top four differ by 0.006 — less than fold noise.
+Logistic 0.7179 · SVM 0.7171 · **RF 0.7168** · GB 0.7142 · k-NN 0.6615 · Dummy 0.2220.
+*Point:* the top four differ by 0.0037 — well inside fold noise.
 
-### 9. F. Tuning that mattered
-- RandomizedSearchCV, 25 draws, 5 folds, macro-F1.
-- RF: 500 trees, depth 12, `max_features=0.3` → smallest fold variance (±0.0099).
-- Validation curve: CV F1 plateaus at depth 12–16 → chose 12.
-- Boosting shallow + L2; SVM large C, tiny gamma (smooth boundary).
+### 9. F. Tuning & algorithm math
+- RandomizedSearchCV, 5 stratified folds, macro-F1.
+- RF: 800 trees, depth 16, `min_samples_leaf=2`, `max_features='log2'` → CV F1 0.7168.
+- Validation curve: CV F1 plateaus beyond depth 12–16 while training F1 keeps climbing.
+- Boosting shallow + early stopping; SVM large C (213.7), tiny gamma (7.07e-4).
 
-### 10. G. Hold-out results (885 unseen)
-RF **0.7616 acc / 0.7095 macro-F1 / 0.9045 AUC / 0.613 MCC**; GB 0.7627 / 0.6953;
-SVM 0.7424 / 0.7050; LR 0.7322 / 0.6939; k-NN 0.7311 / 0.6433; Dummy 0.4994 / 0.2221.
-*Point:* +26 accuracy points and +0.49 macro-F1 over the majority baseline.
+### 10. G. Hold-out results (885 unseen students)
+RF **0.7638 acc / 0.7102 macro-F1 / 0.9082 AUC / 0.6160 MCC**;
+SVM 0.7424 / 0.7049; LR 0.7345 / 0.6962; GB 0.7627 / 0.6957; k-NN 0.7435 / 0.6602; Dummy 0.4994 / 0.2221.
+*Point:* +26.4 accuracy points and +0.488 macro-F1 over the majority baseline.
 
-### 11. G. Confusion matrix
-- Dropout 204/284 (recall 0.718, precision 0.836), 80 missed.
-- Graduate 385/442 (0.871 / 0.830).
-- Enrolled 85/159 (0.535, F1 0.506) — the ceiling of this task.
-- Enrolled is a transitional state, not a behaviour.
-- Errors lean safe: 11 false alarms vs 80 missed dropouts.
+### 11. G. Confusion matrix & error analysis
+- Dropout 205/284 (recall 0.722, precision 0.820), 79 missed.
+- Graduate 387/442 (recall 0.876, precision 0.836).
+- Enrolled 84/159 (recall 0.528, F1 0.508) — transitional censored state.
+- Error analysis: the 34 Dropout→Graduate false negatives averaged 5.41 Sem-2 approved units and 91.2% paid fees (likely transfers/non-academic withdrawals).
 
-### 12. G. Per-class precision / recall (chart)
-Dropout 0.836 / 0.718 / 0.773 · Enrolled 0.480 / 0.535 / 0.506 · Graduate 0.830 / 0.871 / 0.850.
+### 12. G. Per-class precision / recall & ROC/PR
+Dropout 0.820 / 0.722 / 0.768 · Enrolled 0.488 / 0.528 / 0.508 · Graduate 0.836 / 0.876 / 0.855.
 
-### 13. G. Comparative verdict
+### 13. G. Comparative verdict (paired t-tests)
 | Comparison | Δ macro-F1 | p | Significant |
 |---|---:|---:|---|
-| RF vs LR | −0.003 | 0.713 | no |
-| RF vs SVM | −0.001 | 0.821 | no |
-| RF vs k-NN | +0.060 | 0.001 | yes |
-
-*Point:* RF is a tie-break on stability, interpretability and cost — not a proven winner.
+| RF vs LR | −0.0011 | 0.842 | no |
+| RF vs SVM | −0.0003 | 0.950 | no |
+| RF vs GB | +0.0026 | 0.415 | no |
+| RF vs k-NN | +0.0553 | **0.002** | **yes** |
 
 ### 14. H. Deployment
 - FastAPI: `/predict`, `/health`, `/metrics`, demo UI at `/`.
-- One artefact (engineering inside the pipeline) → no train/serve skew.
-- Pydantic → 422 on invalid input; medians fill missing fields.
-- 0.215 ms/row batch; 92–105 ms per HTTP request; 338 MB RSS.
-- Fails safe (503) rather than guessing; drift monitoring + annual retrain.
+- One `.joblib` pipeline (engineering + preprocessing + RF) → no train/serve skew.
+- Pydantic validates ranges + `approved <= enrolled` (HTTP 422); nominals coerced to `str`.
+- Verified live: `0.186 ms/row` batch; `~205 ms` warm inference in HTTP `/predict`; fails safe (503).
 
-### 15. H. Fairness audit (chart)
-Dropout recall: fees in arrears 0.957 · 36+ 0.905 · debtor 0.825 · no scholarship 0.709 ·
-male 0.703 · female 0.691 · 21–25 0.638 · ≤20 0.579 · fees up to date 0.571.
-Gender gap 0.013; financial/age gaps track base rates but shift counselling workload.
-Ethics: advisory only (GDPR Art. 22), no identifiers, per-group recall reported.
+### 15. H. Fairness audit
+Dropout recall: fees in arrears 0.903 · 36+ 0.881 · debtor 0.794 · male 0.710 · female 0.676 · ≤20 0.589 · fees up to date 0.592.
+Gender recall gap **0.034**; fee/age gaps reflect base rates and inform counsellor workload mitigation.
 
-### 16. Limitations and conclusions
-- Random split, not temporal; ±2.8 points CI on 76.2 %.
-- "Dropout" = did not re-enrol; transfers indistinguishable.
-- Importance is associational, not causal.
-- Signal is behavioural; +0.49 macro-F1 over baseline; four algorithms tie; Enrolled unsolved.
+### 16. Limitations & conclusions
+- Random split, not temporal; "Dropout" includes transfers; associational, not causal.
+- Behavioural signal dominates; +0.49 macro-F1 over baseline; 4 algorithms statistically tie.
 
 ### 17. Likely viva questions
-- Why macro-F1? → imbalance; majority alone = 49.9 %.
-- Why 5-fold stratified? → minority class preserved, half the cost of 10-fold.
-- Why keep outliers? → the zero-approved cluster defines dropouts.
-- Is RF significantly better? → only than k-NN (p = 0.001).
-- How is leakage prevented? → all learned steps inside the pipeline; test opened once.
-- How would it scale? → nightly batch scoring, then stateless replicas.
-
----
-
-## Numbers to memorise
-
-| Quantity | Value |
-|---|---|
-| Rows / features / classes | 4 424 / 36 / 3 |
-| Class shares | 49.9 / 32.1 / 17.9 % |
-| Train / test | 3 539 / 885 |
-| RF hold-out accuracy | 0.7616 |
-| RF hold-out macro-F1 | 0.7095 |
-| Dummy macro-F1 | 0.2221 |
-| RF ROC-AUC | 0.9045 |
-| Enrolled F1 | 0.506 |
-| Top-4 CV spread | 0.006 macro-F1 |
-| Inference | 0.215 ms/row batch, ~100 ms per HTTP request |
+- Why macro-F1? → imbalance; majority alone = 49.9%.
+- Why 5-fold + 10-fold + repeated 5×3 CV? → confirms stability (~0.717–0.721) within ~0.004.
+- How is leakage prevented? → pipeline fitted inside CV folds only; `test.csv` locked until Part G.
+- Why keep zero-grade outliers? → exact-zero cluster is the primary dropout signal.
